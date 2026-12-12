@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEONMD // PRTHITH.OS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060A'/%3E%3Cpath d='M36 6L14 36h15l-3 22 24-32H35l1-20z' fill='%2300D4FF'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #05060A;
+      --bg-panel: rgba(11, 15, 25, 0.88);
+      --bg-card: rgba(15, 22, 36, 0.9);
+      --bg-input: rgba(7, 10, 18, 0.95);
+      --neon-cyan: #00D4FF;
+      --neon-blue: #2563EB;
+      --neon-purple: #6366F1;
+      --neon-green: #10B981;
+      --neon-amber: #F59E0B;
+      --neon-rose: #F43F5E;
+      --text-main: #F1F5F9;
+      --text-dim: #94A3B8;
+      --text-muted: #64748B;
+      --border-glow: rgba(0, 212, 255, 0.22);
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --shadow-neon: 0 0 24px rgba(0, 212, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(0, 212, 255, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.15), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(0, 212, 255, 0.08), transparent 45%),
+        linear-gradient(rgba(0, 212, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #070910; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 212, 255, 0.5); }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hud-font { font-family: 'Orbitron', 'Space Grotesk', sans-serif; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 18px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header HUD */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow-neon), inset 0 1px 0 rgba(0, 212, 255, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 5%;
+      right: 5%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.7), rgba(37, 99, 235, 0.7), transparent);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(37, 99, 235, 0.35));
+      border: 1px solid rgba(0, 212, 255, 0.5);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.3);
+    }
+
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #FFFFFF, #00D4FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+      animation: pulseGlow 2s infinite;
+      display: inline-block;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .xp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(0, 212, 255, 0.08);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #E0F7FF;
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.12);
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 22, 36, 0.85);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .badge-count {
+      background: var(--neon-rose);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px;
+    }
+
+    .tab-btn {
+      flex: 1 1 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(0, 212, 255, 0.06);
+    }
+
+    .tab-btn.active {
+      color: #FFFFFF;
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(37, 99, 235, 0.28));
+      border-color: rgba(0, 212, 255, 0.55);
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.18);
+    }
+
+    /* Main Panel */
+    .panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      box-shadow: var(--shadow-neon);
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 580px;
+    }
+
+    .tab-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(20, 29, 48, 0.9);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 212, 255, 0.12);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00B4D8, #2563EB);
+      border-color: rgba(0, 212, 255, 0.65);
+      color: #FFFFFF;
+      box-shadow: 0 0 16px rgba(0, 212, 255, 0.24);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 22px rgba(0, 212, 255, 0.4);
+    }
+
+    .btn-danger {
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #FDA4AF;
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: var(--neon-rose);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.15);
+    }
+
+    /* Tab 1: AI Sidekick Chat */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      background: rgba(0, 212, 255, 0.07);
+      color: #BAE6FD;
+      font-size: 0.79rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: var(--neon-cyan);
+      color: #fff;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 6px 4px;
+      max-height: 460px;
+      min-height: 320px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 84%;
+      gap: 4px;
+    }
+
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .source-tag {
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      border: 1px solid rgba(0, 212, 255, 0.25);
+      color: var(--neon-cyan);
+      background: rgba(0, 212, 255, 0.08);
+    }
+
+    .source-tag.telegram {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #38BDF8;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .msg-bubble {
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.91rem;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .msg-row.user .msg-bubble {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.42), rgba(0, 212, 255, 0.22));
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.assistant .msg-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-composer {
+      display: flex;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .chat-composer textarea {
+      flex: 1;
+      resize: none;
+      min-height: 46px;
+      max-height: 130px;
+    }
+
+    /* Markdown rendering shared styles */
+    .md-render h1, .md-render h2, .md-render h3 {
+      color: #E0F2FE;
+      margin: 10px 0 6px;
+      font-weight: 700;
+    }
+    .md-render h1 { font-size: 1.32rem; border-bottom: 1px solid rgba(0, 212, 255, 0.22); padding-bottom: 4px; }
+    .md-render h2 { font-size: 1.12rem; color: var(--neon-cyan); }
+    .md-render h3 { font-size: 0.98rem; color: #93C5FD; }
+    .md-render p { margin: 6px 0; }
+    .md-render ul, .md-render ol { margin: 6px 0 6px 20px; }
+    .md-render li { margin: 3px 0; }
+    .md-render blockquote {
+      border-left: 3px solid var(--neon-cyan);
+      background: rgba(0, 212, 255, 0.06);
+      padding: 7px 12px;
+      margin: 8px 0;
+      border-radius: 0 8px 8px 0;
+      color: #BAE6FD;
+    }
+    .md-render code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.83em;
+      background: rgba(0, 212, 255, 0.1);
+      color: #67E8F9;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    .md-render pre {
+      background: #04060B;
+      border: 1px solid rgba(0, 212, 255, 0.24);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      margin: 8px 0;
+      position: relative;
+    }
+    .md-render pre code {
+      background: transparent;
+      color: #E2E8F0;
+      padding: 0;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .md-render table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.85rem;
+    }
+    .md-render th, .md-render td {
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .md-render th {
+      background: rgba(0, 212, 255, 0.1);
+      color: var(--neon-cyan);
+    }
+    .md-render a { color: var(--neon-cyan); text-decoration: underline; }
+    .md-render hr { border: none; border-top: 1px solid var(--border-soft); margin: 12px 0; }
+    .md-task-item {
+      list-style: none;
+      margin-left: -18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .md-task-item input[type="checkbox"] {
+      accent-color: var(--neon-cyan);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Tab 2: HackMD Split-Pane Workspace */
+    .hackmd-layout {
+      display: grid;
+      grid-template-columns: 255px 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 530px;
+    }
+
+    .notes-sidebar {
+      background: rgba(7, 10, 18, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 560px;
+    }
+
+    .notes-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .note-item {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: rgba(15, 22, 36, 0.6);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .note-item:hover {
+      border-color: rgba(0, 212, 255, 0.32);
+    }
+
+    .note-item.active {
+      background: rgba(0, 212, 255, 0.14);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(0, 212, 255, 0.14);
+    }
+
+    .note-item-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .note-item-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .hackmd-main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hackmd-meta-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hackmd-toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      background: rgba(7, 10, 18, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .save-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+
+    .save-status.saving {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .hackmd-panes {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      min-height: 410px;
+    }
+
+    .hackmd-panes.mode-edit { grid-template-columns: 1fr; }
+    .hackmd-panes.mode-edit .preview-pane { display: none; }
+    .hackmd-panes.mode-preview { grid-template-columns: 1fr; }
+    .hackmd-panes.mode-preview .editor-pane { display: none; }
+
+    .editor-pane, .preview-pane {
+      background: #06080F;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      min-height: 410px;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .editor-pane textarea {
+      width: 100%;
+      height: 100%;
+      min-height: 405px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      padding: 14px;
+      resize: none;
+    }
+
+    .editor-pane textarea:focus { box-shadow: none; }
+
+    .preview-pane {
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* Tab 3 & 4: Tasks & Reminders */
+    .form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(7, 10, 18, 0.82);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 22, 36, 0.7);
+      color: var(--text-dim);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      color: #fff;
+      border-color: var(--neon-cyan);
+      background: rgba(0, 212, 255, 0.16);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: 420px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      transition: border-color 0.15s ease;
+    }
+
+    .item-card:hover { border-color: rgba(0, 212, 255, 0.35); }
+    .item-card.done { opacity: 0.62; }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .item-card.done .item-title { text-decoration: line-through; }
+
+    .item-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      font-size: 0.74rem;
+    }
+
+    .tag-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      color: #93C5FD;
+      font-weight: 600;
+    }
+
+    .prio-high { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.45); color: #FDA4AF; }
+    .prio-medium { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #FCD34D; }
+    .prio-low { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #6EE7B7; }
+
+    /* Tab 5: Focus Quest Timer */
+    .focus-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .timer-card {
+      background: rgba(6, 9, 17, 0.9);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      box-shadow: inset 0 0 30px rgba(0, 212, 255, 0.06);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 220px;
+      height: 220px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.12);
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--neon-cyan);
+      stroke-width: 10;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.7));
+      transition: stroke-dashoffset 0.35s linear;
+    }
+
+    .ring-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .timer-clock {
+      font-family: 'Orbitron', monospace;
+      font-size: 2.35rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-shadow: 0 0 18px rgba(0, 212, 255, 0.55);
+    }
+
+    .timer-sub {
+      font-size: 0.78rem;
+      color: var(--neon-cyan);
+      margin-top: 3px;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.78);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background: #0A0E19;
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 0 40px rgba(0, 212, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0A1120;
+      border: 1px solid var(--neon-cyan);
+      color: #E0F7FF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 0 22px rgba(0, 212, 255, 0.3);
+      z-index: 90;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px 16px 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--neon-cyan);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .hackmd-layout, .hackmd-panes, .focus-grid {
+        grid-template-columns: 1fr;
+      }
+      .msg-row { max-width: 95%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-title">NEONMD // PRTHITH.OS</div>
+          <div class="brand-sub">
+            <span class="pulse-dot"></span>
+            <span id="llmStatusText">Dual-LLM Synced</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="xp-pill" id="xpBadge">
+          <span>⚡ <strong id="xpTotal">0</strong> XP</span>
+          <span>•</span>
+          <span>Lvl <strong id="xpLevel">1</strong></span>
+          <span>•</span>
+          <span>🔥 <strong id="streakDays">1</strong>d</span>
+        </div>
+        <button class="hud-btn" id="openMailboxBtn" type="button">
+          💌 Mailbox <span class="badge-count hidden" id="mailboxUnreadBadge">0</span>
+        </button>
+        <button class="hud-btn" id="openReportBtn" type="button">🐛 Report</button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="nav-tabs" aria-label="Workspace Tabs">
+      <button class="tab-btn active" data-tab="chat" type="button">🤖 AI Sidekick</button>
+      <button class="tab-btn" data-tab="notes" type="button">📝 HackMD Notes</button>
+      <button class="tab-btn" data-tab="tasks" type="button">✅ Checklist &amp; To-Do</button>
+      <button class="tab-btn" data-tab="reminders" type="button">⏰ Reminders</button>
+      <button class="tab-btn" data-tab="focus" type="button">⚡ Focus Quest</button>
+    </nav>
+
+    <!-- Main Workspace Panel -->
+    <main class="panel">
+      <!-- Tab 1: AI Sidekick Chat -->
+      <section class="tab-view active" id="tab-chat">
+        <div class="chat-header">
+          <div class="quick-pills">
+            <button class="pill" data-prompt="yo drop a tight DSA revision roadmap rn" type="button">DSA roadmap rn</button>
+            <button class="pill" data-prompt="add a Study task: Solve 2 Binary Tree mediums by tomorrow" type="button">+ Add DSA task</button>
+            <button class="pill" data-prompt="remind me daily at 21:30 to review notes" type="button">⏰ Remind 9:30pm</button>
+            <button class="pill" data-prompt="create a HackMD note titled Graph BFS vs DFS with clean Python code" type="button">📝 Draft BFS/DFS note</button>
+            <button class="pill" data-prompt="hype me up to lock in for a 25m sprint bro" type="button">⚡ Lock in hype</button>
+          </div>
+          <button class="btn btn-sm btn-danger" id="clearChatBtn" type="button">Clear Chat</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <form class="chat-composer" id="chatForm">
+          <textarea id="chatInput" placeholder="talk to NEONMD bro... ask DSA, code, or say 'add task / set reminder / make note' (Enter to send, Shift+Enter newline)"></textarea>
+          <button class="btn btn-primary" id="chatSendBtn" type="submit">Send ⚡</button>
+        </form>
+      </section>
+
+      <!-- Tab 2: HackMD Split-Pane Notes -->
+      <section class="tab-view" id="tab-notes">
+        <div class="hackmd-layout">
+          <aside class="notes-sidebar">
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-primary btn-sm" id="newNoteBtn" style="flex:1;" type="button">+ New Note</button>
+            </div>
+            <input type="text" id="noteSearchInput" placeholder="Filter notes or tags..." />
+            <div class="notes-list" id="notesList"></div>
+          </aside>
+
+          <div class="hackmd-main">
+            <div class="hackmd-meta-bar">
+              <input type="text" id="noteTitleInput" placeholder="Note title..." style="flex:2;min-width:180px;font-weight:700;" />
+              <input type="text" id="noteTagsInput" placeholder="tags (e.g. dsa, graphs)" style="flex:1;min-width:130px;" />
+              <button class="btn btn-sm" id="pinNoteBtn" type="button">📌 Pin</button>
+              <button class="btn btn-sm" id="exportNoteBtn" type="button">⬇️ .md</button>
+              <button class="btn btn-sm btn-danger" id="deleteNoteBtn" type="button">🗑️</button>
+            </div>
+
+            <div class="hackmd-toolbar">
+              <div class="toolbar-group">
+                <button class="btn btn-sm" data-md-wrap="# " data-md-line="1" type="button"># H1</button>
+                <button class="btn btn-sm" data-md-wrap="## " data-md-line="1" type="button">## H2</button>
+                <button class="btn btn-sm" data-md-wrap="**" type="button"><strong>Bold</strong></button>
+                <button class="btn btn-sm" data-md-wrap="*" type="button"><em>Italic</em></button>
+                <button class="btn btn-sm mono" data-md-wrap="`" type="button">`Code`</button>
+                <button class="btn btn-sm mono" data-md-block="code" type="button">```Block```</button>
+                <button class="btn btn-sm" data-md-wrap="- [ ] " data-md-line="1" type="button">- [ ] Todo</button>
+                <button class="btn btn-sm" data-md-wrap="> " data-md-line="1" type="button">&gt; Quote</button>
+                <button class="btn btn-sm" data-md-block="table" type="button">Table</button>
+              </div>
+              <div class="toolbar-group">
+                <button class="btn btn-sm active" data-pane-mode="split" type="button">Split</button>
+                <button class="btn btn-sm" data-pane-mode="edit" type="button">Edit</button>
+                <button class="btn btn-sm" data-pane-mode="preview" type="button">Preview</button>
+                <span class="save-status" id="noteSaveStatus">Saved</span>
+              </div>
+            </div>
+
+            <div class="hackmd-panes" id="hackmdPanes">
+              <div class="editor-pane">
+                <textarea id="noteContentInput" placeholder="# Start writing Markdown...&#10;&#10;- [ ] Checklist item&#10;```python&#10;print('neon blue')&#10;```"></textarea>
+              </div>
+              <div class="preview-pane md-render" id="notePreviewPane"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Checklist & To-Do -->
+      <section class="tab-view" id="tab-tasks">
+        <form class="form-row" id="taskForm">
+          <input type="text" id="taskTitleInput" placeholder="New quest or task..." style="flex:2;min-width:190px;" required />
+          <select id="taskCategoryInput">
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+            <option value="Gaming">Gaming</option>
+            <option value="Personal">Personal</option>
+            <option value="Side-Quest">Side-Quest</option>
+          </select>
+          <select id="taskPriorityInput">
+            <option value="high">High Prio</option>
+            <option value="medium" selected>Medium Prio</option>
+            <option value="low">Low Prio</option>
+          </select>
+          <input type="date" id="taskDueInput" />
+          <button class="btn btn-primary" type="submit">+ Add Task</button>
+        </form>
+
+        <div class="filter-bar">
+          <div class="filter-group" id="taskCatFilters">
+            <button class="filter-pill active" data-cat="ALL" type="button">All</button>
+            <button class="filter-pill" data-cat="Study" type="button">Study</button>
+            <button class="filter-pill" data-cat="Work" type="button">Work</button>
+            <button class="filter-pill" data-cat="Gaming" type="button">Gaming</button>
+            <button class="filter-pill" data-cat="Personal" type="button">Personal</button>
+            <button class="filter-pill" data-cat="Side-Quest" type="button">Side-Quest</button>
+          </div>
+          <div class="filter-group" id="taskStatusFilters">
+            <button class="filter-pill active" data-status="ALL" type="button">All Status</button>
+            <button class="filter-pill" data-status="pending" type="button">Pending</button>
+            <button class="filter-pill" data-status="done" type="button">Done</button>
+            <button class="filter-pill" data-status="missed" type="button">Missed</button>
+          </div>
+        </div>
+
+        <div class="card-list" id="tasksList"></div>
+      </section>
+
+      <!-- Tab 4: Reminders -->
+      <section class="tab-view" id="tab-reminders">
+        <form class="form-row" id="reminderForm">
+          <input type="text" id="remTitleInput" placeholder="Reminder title (e.g. DSA Graphs grind)" style="flex:2;min-width:190px;" required />
+          <input type="text" id="remTimeInput" placeholder="Time / ISO (e.g. 21:30 or 2026-12-13 09:00)" style="flex:1.2;min-width:170px;" required />
+          <select id="remRepeatInput">
+            <option value="once">Once</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+          </select>
+          <input type="text" id="remNotesInput" placeholder="Notes (optional)" style="flex:1;min-width:120px;" />
+          <button class="btn btn-primary" type="submit">+ Set Reminder</button>
+        </form>
+
+        <div class="filter-bar">
+          <div class="filter-group" id="remStatusFilters">
+            <button class="filter-pill active" data-rem-status="ALL" type="button">All</button>
+            <button class="filter-pill" data-rem-status="active" type="button">Active</button>
+            <button class="filter-pill" data-rem-status="snoozed" type="button">Snoozed</button>
+            <button class="filter-pill" data-rem-status="done" type="button">Done</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span style="font-size:0.78rem;color:var(--text-dim);">Telegram Pref:</span>
+            <input type="text" id="remPrefInput" style="padding:5px 9px;font-size:0.78rem;min-width:180px;" placeholder="e.g. 9pm daily ping" />
+            <button class="btn btn-sm" id="saveRemPrefBtn" type="button">Save Pref</button>
+          </div>
+        </div>
+
+        <div class="card-list" id="remindersList"></div>
+      </section>
+
+      <!-- Tab 5: Focus Quest Timer -->
+      <section class="tab-view" id="tab-focus">
+        <div class="focus-grid">
+          <div class="timer-card">
+            <div style="display:flex;gap:8px;width:100%;flex-wrap:wrap;justify-content:center;">
+              <button class="pill focus-preset active" data-mins="25" type="button">25m Pomodoro</button>
+              <button class="pill focus-preset" data-mins="50" type="button">50m Deep Grind</button>
+              <button class="pill focus-preset" data-mins="15" type="button">15m Sprint</button>
+              <button class="pill focus-preset" data-mins="5" type="button">5m Break</button>
+            </div>
+
+            <div class="ring-wrap">
+              <svg viewBox="0 0 220 220">
+                <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
+                <circle class="ring-progress" id="focusRingProgress" cx="110" cy="110" r="96" stroke-dasharray="603.185" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="ring-center">
+                <div class="timer-clock" id="focusClock">25:00</div>
+                <div class="timer-sub" id="focusRewardPreview">+100 XP Quest</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;width:100%;max-width:400px;">
+              <input type="text" id="focusLabelInput" value="DSA &amp; Build Sprint" placeholder="Quest label..." style="flex:1;" />
+              <input type="number" id="focusCustomMins" min="1" max="240" value="25" style="width:74px;" title="Minutes" />
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button class="btn btn-primary" id="focusStartPauseBtn" type="button">▶ Start Quest</button>
+              <button class="btn" id="focusResetBtn" type="button">↺ Reset</button>
+              <button class="btn" id="focusCompleteBtn" type="button">⚡ Complete &amp; Claim XP</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="form-row" style="justify-content:space-between;">
+              <div>
+                <div style="font-weight:700;font-size:0.95rem;">Quest Telemetry</div>
+                <div style="font-size:0.78rem;color:var(--text-dim);">Today: <strong id="focusTodayMins">0</strong> mins · Total Sprints: <strong id="focusSessionsCount">0</strong></div>
+              </div>
+              <span class="tag-badge">4 XP / min</span>
+            </div>
+            <div class="card-list" id="focusHistoryList" style="max-height:380px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Made with ❤️ by <a href="https://ayushetty.me" target="_blank" rel="noopener noreferrer">Ayush Shetty</a>
+  </footer>
+
+  <!-- Mailbox Modal -->
+  <div class="modal-backdrop hidden" id="mailboxModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>💌 Developer Mailbox</h3>
+        <button class="btn btn-sm" id="closeMailboxBtn" type="button">Close</button>
+      </div>
+      <div id="mailboxContent" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Report / Feedback Modal -->
+  <div class="modal-backdrop hidden" id="reportModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🐛 Bug Report / Feedback</h3>
+        <button class="btn btn-sm" id="closeReportBtn" type="button">Close</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-dim);">Spot a glitch or want a new feature? Drop it here and it pings Ayush directly on WhatsApp.</p>
+      <textarea id="feedbackInput" rows="4" placeholder="describe what happened or what u want added..."></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="cancelReportBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="submitFeedbackBtn" type="button">Send Report ⚡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div class="modal-backdrop hidden" id="editTaskModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>✏️ Edit Task</h3>
+        <button class="btn btn-sm" id="closeEditTaskBtn" type="button">Close</button>
+      </div>
+      <input type="hidden" id="editTaskId" />
+      <input type="text" id="editTaskTitle" placeholder="Task title" />
+      <div style="display:flex;gap:8px;">
+        <select id="editTaskCategory" style="flex:1;">
+          <option value="Study">Study</option>
+          <option value="Work">Work</option>
+          <option value="Gaming">Gaming</option>
+          <option value="Personal">Personal</option>
+          <option value="Side-Quest">Side-Quest</option>
+        </select>
+        <select id="editTaskPriority" style="flex:1;">
+          <option value="high">High Prio</option>
+          <option value="medium">Medium Prio</option>
+          <option value="low">Low Prio</option>
+        </select>
+      </div>
+      <input type="date" id="editTaskDue" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-primary" id="saveEditTaskBtn" type="button">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const state = {
+      activeTab: 'chat',
+      messages: [],
+      tasks: [],
+      reminders: [],
+      notes: [],
+      focusSessions: [],
+      activeNoteId: null,
+      noteDirty: false,
+      noteSaveTimer: null,
+      paneMode: 'split',
+      taskCatFilter: 'ALL',
+      taskStatusFilter: 'ALL',
+      remStatusFilter: 'ALL',
+      chatSending: false,
+      focusDurationSecs: 25 * 60,
+      focusRemainingSecs: 25 * 60,
+      focusRunning: false,
+      focusInterval: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts,
+      });
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try {
+          const j = await res.json();
+          detail = j.detail || detail;
+        } catch {}
+        throw new Error(detail);
+      }
+      return res.json();
+    }
+
+    // Safe Markdown renderer (fenced code blocks, tables, interactive checkboxes, lists, headings)
+    function renderMarkdown(raw, interactiveChecks = false) {
+      const text = String(raw || '').replace(/\r\n/g, '\n');
+      const codeBlocks = [];
+      let placeholderText = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_m, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push({ lang: lang || 'code', code });
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      const lines = placeholderText.split('\n');
+      const out = [];
+      let inUl = false;
+      let inOl = false;
+      let lineIdx = -1;
+
+      const closeLists = () => {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+      };
+
+      const inlineFmt = (s) => {
+        let h = escapeHtml(s);
+        h = h.replace(/`([^`]+)`/g, (_m, c) => `<code>${c}</code>`);
+        h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        h = h.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        h = h.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+        h = h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        return h;
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        lineIdx++;
+        const trimmed = line.trim();
+
+        const cbMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (cbMatch) {
+          closeLists();
+          const cb = codeBlocks[Number(cbMatch[1])];
+          out.push(`<pre data-lang="${escapeHtml(cb.lang)}"><code>${escapeHtml(cb.code.replace(/\n$/, ''))}</code></pre>`);
+          continue;
+        }
+
+        // Table detection
+        if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|?[\s:|-]+\|/.test(lines[i + 1].trim())) {
+          closeLists();
+          const parseCells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+          const headers = parseCells(line);
+          i++; // skip separator
+          let tableHtml = '<table><thead><tr>' + headers.map(h => `<th>${inlineFmt(h)}</th>`).join('') + '</tr></thead><tbody>';
+          while (i + 1 < lines.length && lines[i + 1].trim().startsWith('|')) {
+            i++;
+            const cells = parseCells(lines[i]);
+            tableHtml += '<tr>' + cells.map(c => `<td>${inlineFmt(c)}</td>`).join('') + '</tr>';
+          }
+          tableHtml += '</tbody></table>';
+          out.push(tableHtml);
+          continue;
+        }
+
+        if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
+          closeLists();
+          out.push('<hr />');
+          continue;
+        }
+
+        const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
+        if (hMatch) {
+          closeLists();
+          const lvl = hMatch[1].length;
+          out.push(`<h${lvl}>${inlineFmt(hMatch[2])}</h${lvl}>`);
+          continue;
+        }
+
+        const bqMatch = line.match(/^>\s?(.*)$/);
+        if (bqMatch) {
+          closeLists();
+          out.push(`<blockquote>${inlineFmt(bqMatch[1])}</blockquote>`);
+          continue;
+        }
+
+        const taskMatch = line.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.*)$/);
+        if (taskMatch) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          const checked = taskMatch[1].toLowerCase() === 'x';
+          const chkAttr = checked ? 'checked' : '';
+          const disabledAttr = interactiveChecks ? '' : 'disabled';
+          out.push(
+            `<li class="md-task-item"><input type="checkbox" data-md-check="${i}" ${chkAttr} ${disabledAttr} /><span>${inlineFmt(taskMatch[2])}</span></li>`
+          );
+          continue;
+        }
+
+        const ulMatch = line.match(/^\s*[-*]\s+(.*)$/);
+        if (ulMatch) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          out.push(`<li>${inlineFmt(ulMatch[1])}</li>`);
+          continue;
+        }
+
+        const olMatch = line.match(/^\s*\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (!inOl) { out.push('<ol>'); inOl = true; }
+          out.push(`<li>${inlineFmt(olMatch[1])}</li>`);
+          continue;
+        }
+
+        closeLists();
+        if (!trimmed) {
+          continue;
+        }
+        out.push(`<p>${inlineFmt(line)}</p>`);
+      }
+
+      closeLists();
+      return out.join('');
+    }
+
+    // Stats & Header Sync
+    function applyStats(stats, llm) {
+      if (stats) {
+        $('xpTotal').textContent = stats.xp_total ?? 0;
+        $('xpLevel').textContent = stats.level ?? 1;
+        $('streakDays').textContent = stats.streak_days ?? 1;
+        $('focusTodayMins').textContent = stats.focus_mins_today ?? 0;
+        $('focusSessionsCount').textContent = stats.sessions_count ?? 0;
+        if (stats.reminder_preference !== undefined && document.activeElement !== $('remPrefInput')) {
+          $('remPrefInput').value = stats.reminder_preference || '';
+        }
+      }
+      if (llm) {
+        const provider = llm.active_provider || 'fallback';
+        const label = provider === 'openai' ? `GPT (${llm.model})` : provider === 'gemini' ? `Gemini (${llm.model})` : 'Offline Fallback';
+        $('llmStatusText').textContent = `${label} • Web + Telegram Synced`;
+      }
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === `tab-${tab}`));
+      });
+    });
+
+    // --- Chat ---
+    function renderChat() {
+      const box = $('chatMessages');
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+      box.innerHTML = '';
+      for (const m of state.messages) {
+        const row = document.createElement('div');
+        row.className = `msg-row ${m.role}`;
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        const srcTag = document.createElement('span');
+        srcTag.className = `source-tag ${m.source === 'telegram' ? 'telegram' : ''}`;
+        srcTag.textContent = m.source || 'web';
+        const timeSpan = document.createElement('span');
+        timeSpan.textContent = (m.created_at || '').slice(11, 16);
+        meta.appendChild(srcTag);
+        meta.appendChild(timeSpan);
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble md-render';
+        bubble.innerHTML = m.role === 'assistant' ? renderMarkdown(m.content, false) : `<p>${escapeHtml(m.content).replace(/\n/g, '<br>')}</p>`;
+
+        row.appendChild(meta);
+        row.appendChild(bubble);
+        box.appendChild(row);
+      }
+      if (atBottom || state.messages.length <= 3) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    async function sendChat(text) {
+      const msg = text.trim();
+      if (!msg || state.chatSending) return;
+      state.chatSending = true;
+      $('chatSendBtn').disabled = true;
+      $('chatSendBtn').textContent = 'Thinking...';
+      try {
+        const res = await api('/api/chat', {
+          method: 'POST',
+          body: JSON.stringify({ message: msg, source: 'web' }),
+        });
+        $('chatInput').value = '';
+        await refreshAll();
+        if (res.actions && res.actions.length > 0) {
+          showToast(`Executed ${res.actions.length} workspace action(s) ⚡`);
+        }
+      } catch (err) {
+        showToast(`Chat error: ${err.message}`);
+      } finally {
+        state.chatSending = false;
+        $('chatSendBtn').disabled = false;
+        $('chatSendBtn').textContent = 'Send ⚡';
+      }
+    }
+
+    $('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendChat($('chatInput').value);
+    });
+
+    $('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChat($('chatInput').value);
+      }
+    });
+
+    document.querySelectorAll('.pill[data-prompt]').forEach((btn) => {
+      btn.addEventListener('click', () => sendChat(btn.dataset.prompt));
+    });
+
+    $('clearChatBtn').addEventListener('click', async () => {
+      await api('/api/chat/history', { method: 'DELETE' });
+      state.messages = [];
+      renderChat();
+      showToast('Chat cleared');
+    });
+
+    // --- HackMD Notes ---
+    function setSaveStatus(text, saving = false) {
+      const el = $('noteSaveStatus');
+      el.textContent = text;
+      el.classList.toggle('saving', saving);
+    }
+
+    function renderNotesList() {
+      const q = $('noteSearchInput').value.trim().toLowerCase();
+      const list = $('notesList');
+      list.innerHTML = '';
+      const filtered = state.notes.filter((n) => {
+        if (!q) return true;
+        return (n.title || '').toLowerCase().includes(q) || (n.tags || '').toLowerCase().includes(q) || (n.content || '').toLowerCase().includes(q);
+      });
+      if (!filtered.length) {
+        list.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);padding:8px;">No matching notes</div>';
+        return;
+      }
+      for (const n of filtered) {
+        const el = document.createElement('div');
+        el.className = `note-item ${n.id === state.activeNoteId ? 'active' : ''}`;
+        el.innerHTML = `
+          <div class="note-item-title">${n.pinned ? '📌 ' : ''}${escapeHtml(n.title)}</div>
+          <div class="note-item-meta">
+            <span>${escapeHtml(n.tags || 'markdown')}</span>
+            <span>${(n.updated_at || '').slice(5, 16).replace('T', ' ')}</span>
+          </div>
+        `;
+        el.addEventListener('click', () => selectNote(n.id));
+        list.appendChild(el);
+      }
+    }
+
+    function selectNote(noteId) {
+      const note = state.notes.find((n) => n.id === noteId);
+      if (!note) return;
+      state.activeNoteId = note.id;
+      state.noteDirty = false;
+      $('noteTitleInput').value = note.title || '';
+      $('noteTagsInput').value = note.tags || '';
+      $('noteContentInput').value = note.content || '';
+      $('pinNoteBtn').textContent = note.pinned ? '📌 Pinned' : '📌 Pin';
+      renderNotePreview();
+      renderNotesList();
+      setSaveStatus('Saved', false);
+    }
+
+    function renderNotePreview() {
+      const pane = $('notePreviewPane');
+      pane.innerHTML = renderMarkdown($('noteContentInput').value, true);
+      pane.querySelectorAll('input[type="checkbox"][data-md-check]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const lineIdx = Number(chk.dataset.mdCheck);
+          const lines = $('noteContentInput').value.split('\n');
+          if (lines[lineIdx] !== undefined) {
+            lines[lineIdx] = chk.checked
+              ? lines[lineIdx].replace(/\[ \]/, '[x]')
+              : lines[lineIdx].replace(/\[[xX]\]/, '[ ]');
+            $('noteContentInput').value = lines.join('\n');
+            scheduleNoteSave();
+          }
+        });
+      });
+    }
+
+    async function saveCurrentNote() {
+      if (!state.activeNoteId) return;
+      setSaveStatus('Saving...', true);
+      try {
+        const res = await api(`/api/notes/${state.activeNoteId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            title: $('noteTitleInput').value.trim() || 'Untitled Note',
+            tags: $('noteTagsInput').value.trim(),
+            content: $('noteContentInput').value,
+          }),
+        });
+        state.notes = res.notes || state.notes;
+        state.noteDirty = false;
+        setSaveStatus('Saved', false);
+        renderNotesList();
+        applyStats(res.stats);
+      } catch (err) {
+        setSaveStatus('Save error', true);
+      }
+    }
+
+    function scheduleNoteSave() {
+      state.noteDirty = true;
+      setSaveStatus('Unsaved...', true);
+      renderNotePreview();
+      clearTimeout(state.noteSaveTimer);
+      state.noteSaveTimer = setTimeout(saveCurrentNote, 600);
+    }
+
+    $('noteTitleInput').addEventListener('input', scheduleNoteSave);
+    $('noteTagsInput').addEventListener('input', scheduleNoteSave);
+    $('noteContentInput').addEventListener('input', scheduleNoteSave);
+    $('noteSearchInput').addEventListener('input', renderNotesList);
+
+    $('noteContentInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const ta = $('noteContentInput');
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, start) + '  ' + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = start + 2;
+        scheduleNoteSave();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveCurrentNote();
+      }
+    });
+
+    $('newNoteBtn').addEventListener('click', async () => {
+      const res = await api('/api/notes', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: 'Untitled Quest Note',
+          content: '# Untitled Quest Note\n\n- [ ] First item\n',
+          tags: 'study',
+        }),
+      });
+      state.notes = res.notes;
+      selectNote(res.note.id);
+      applyStats(res.stats);
+      showToast('Created new HackMD note 📝');
+    });
+
+    $('pinNoteBtn').addEventListener('click', async () => {
+      if (!state.activeNoteId) return;
+      const cur = state.notes.find((n) => n.id === state.activeNoteId);
+      const res = await api(`/api/notes/${state.activeNoteId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ pinned: !(cur && cur.pinned) }),
+      });
+      state.notes = res.notes;
+      selectNote(res.note.id);
+    });
+
+    $('deleteNoteBtn').addEventListener('click', async () => {
+      if (!state.activeNoteId) return;
+      const res = await api(`/api/notes/${state.activeNoteId}`, { method: 'DELETE' });
+      state.notes = res.notes;
+      state.activeNoteId = state.notes[0]?.id || null;
+      if (state.activeNoteId) {
+        selectNote(state.activeNoteId);
+      } else {
+        $('noteTitleInput').value = '';
+        $('noteTagsInput').value = '';
+        $('noteContentInput').value = '';
+        renderNotePreview();
+        renderNotesList();
+      }
+      applyStats(res.stats);
+      showToast('Note deleted');
+    });
+
+    $('exportNoteBtn').addEventListener('click', () => {
+      const title = ($('noteTitleInput').value.trim() || 'note').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const blob = new Blob([$('noteContentInput').value], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${title}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    // Markdown toolbar buttons
+    document.querySelectorAll('[data-md-wrap]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ta = $('noteContentInput');
+        const token = btn.dataset.mdWrap;
+        const isLine = btn.dataset.mdLine === '1';
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const sel = ta.value.slice(start, end);
+        if (isLine) {
+          const lineStart = ta.value.lastIndexOf('\n', start - 1) + 1;
+          ta.value = ta.value.slice(0, lineStart) + token + ta.value.slice(lineStart);
+          ta.selectionStart = ta.selectionEnd = start + token.length;
+        } else {
+          const replacement = `${token}${sel || 'text'}${token}`;
+          ta.value = ta.value.slice(0, start) + replacement + ta.value.slice(end);
+          ta.selectionStart = start + token.length;
+          ta.selectionEnd = start + replacement.length - token.length;
+        }
+        ta.focus();
+        scheduleNoteSave();
+      });
+    });
+
+    document.querySelectorAll('[data-md-block]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ta = $('noteContentInput');
+        const kind = btn.dataset.mdBlock;
+        const snippet = kind === 'table'
+          ? '\n| Col 1 | Col 2 |\n| --- | --- |\n| Val 1 | Val 2 |\n'
+          : '\n```python\n# code here\n```\n';
+        const pos = ta.selectionStart;
+        ta.value = ta.value.slice(0, pos) + snippet + ta.value.slice(pos);
+        ta.focus();
+        scheduleNoteSave();
+      });
+    });
+
+    document.querySelectorAll('[data-pane-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.paneMode;
+        state.paneMode = mode;
+        document.querySelectorAll('[data-pane-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        const panes = $('hackmdPanes');
+        panes.classList.remove('mode-edit', 'mode-preview');
+        if (mode === 'edit') panes.classList.add('mode-edit');
+        if (mode === 'preview') panes.classList.add('mode-preview');
+      });
+    });
+
+    // --- Checklist & To-Do ---
+    function renderTasks() {
+      const box = $('tasksList');
+      box.innerHTML = '';
+      const filtered = state.tasks.filter((t) => {
+        if (state.taskCatFilter !== 'ALL' && t.category !== state.taskCatFilter) return false;
+        if (state.taskStatusFilter !== 'ALL' && t.status !== state.taskStatusFilter) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);">No tasks in this view yet ⚡</div>';
+        return;
+      }
+      for (const t of filtered) {
+        const card = document.createElement('div');
+        card.className = `item-card ${t.status === 'done' ? 'done' : ''}`;
+        card.innerHTML = `
+          <div class="item-left">
+            <input type="checkbox" ${t.status === 'done' ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--neon-cyan);cursor:pointer;" />
+            <div style="min-width:0;">
+              <div class="item-title">#${t.id} ${escapeHtml(t.title)}</div>
+              <div class="item-tags">
+                <span class="tag-badge">${escapeHtml(t.category)}</span>
+                <span class="tag-badge prio-${escapeHtml(t.priority)}">${escapeHtml(t.priority)}</span>
+                ${t.due_date ? `<span class="tag-badge">due ${escapeHtml(t.due_date)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" data-act="edit" type="button">Edit</button>
+            <button class="btn btn-sm btn-danger" data-act="del" type="button">Del</button>
+          </div>
+        `;
+        card.querySelector('input[type="checkbox"]').addEventListener('change', async (e) => {
+          const nextStatus = e.target.checked ? 'done' : 'pending';
+          const res = await api(`/api/tasks/${t.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: nextStatus }),
+          });
+          state.tasks = res.tasks;
+          renderTasks();
+          applyStats(res.stats);
+        });
+        card.querySelector('[data-act="edit"]').addEventListener('click', () => {
+          $('editTaskId').value = t.id;
+          $('editTaskTitle').value = t.title;
+          $('editTaskCategory').value = t.category;
+          $('editTaskPriority').value = t.priority;
+          $('editTaskDue').value = t.due_date || '';
+          $('editTaskModal').classList.remove('hidden');
+        });
+        card.querySelector('[data-act="del"]').addEventListener('click', async () => {
+          const res = await api(`/api/tasks/${t.id}`, { method: 'DELETE' });
+          state.tasks = res.tasks;
+          renderTasks();
+          applyStats(res.stats);
+        });
+        box.appendChild(card);
+      }
+    }
+
+    $('taskForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('taskTitleInput').value.trim();
+      if (!title) return;
+      const res = await api('/api/tasks', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          category: $('taskCategoryInput').value,
+          priority: $('taskPriorityInput').value,
+          due_date: $('taskDueInput').value || null,
+        }),
+      });
+      $('taskTitleInput').value = '';
+      state.tasks = res.tasks;
+      renderTasks();
+      applyStats(res.stats);
+      showToast('Task added ⚡');
+    });
+
+    document.querySelectorAll('#taskCatFilters .filter-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.taskCatFilter = b.dataset.cat;
+        document.querySelectorAll('#taskCatFilters .filter-pill').forEach((x) => x.classList.toggle('active', x === b));
+        renderTasks();
+      });
+    });
+
+    document.querySelectorAll('#taskStatusFilters .filter-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.taskStatusFilter = b.dataset.status;
+        document.querySelectorAll('#taskStatusFilters .filter-pill').forEach((x) => x.classList.toggle('active', x === b));
+        renderTasks();
+      });
+    });
+
+    $('closeEditTaskBtn').addEventListener('click', () => $('editTaskModal').classList.add('hidden'));
+    $('saveEditTaskBtn').addEventListener('click', async () => {
+      const id = $('editTaskId').value;
+      const res = await api(`/api/tasks/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: $('editTaskTitle').value.trim(),
+          category: $('editTaskCategory').value,
+          priority: $('editTaskPriority').value,
+          due_date: $('editTaskDue').value || '',
+        }),
+      });
+      state.tasks = res.tasks;
+      $('editTaskModal').classList.add('hidden');
+      renderTasks();
+      applyStats(res.stats);
+      showToast('Task updated');
+    });
+
+    // --- Reminders ---
+    function renderReminders() {
+      const box = $('remindersList');
+      box.innerHTML = '';
+      const filtered = state.reminders.filter((r) => state.remStatusFilter === 'ALL' || r.status === state.remStatusFilter);
+      if (!filtered.length) {
+        box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);">No reminders here yet ⏰</div>';
+        return;
+      }
+      for (const r of filtered) {
+        const card = document.createElement('div');
+        card.className = `item-card ${r.status === 'done' ? 'done' : ''}`;
+        card.innerHTML = `
+          <div class="item-left">
+            <span style="font-size:1.15rem;">${r.status === 'done' ? '✅' : r.status === 'snoozed' ? '💤' : '⏰'}</span>
+            <div>
+              <div class="item-title">#${r.id} ${escapeHtml(r.title)}</div>
+              <div class="item-tags">
+                <span class="tag-badge">${escapeHtml(r.remind_at)}</span>
+                <span class="tag-badge">${escapeHtml(r.repeat_rule)}</span>
+                <span class="tag-badge">${escapeHtml(r.status)}</span>
+                ${r.notes ? `<span style="color:var(--text-dim);">${escapeHtml(r.notes)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${r.status !== 'done' ? `<button class="btn btn-sm" data-rem="done" type="button">Done</button>` : `<button class="btn btn-sm" data-rem="active" type="button">Reactivate</button>`}
+            ${r.status === 'active' ? `<button class="btn btn-sm" data-rem="snoozed" type="button">Snooze</button>` : ''}
+            <button class="btn btn-sm btn-danger" data-rem="del" type="button">Del</button>
+          </div>
+        `;
+        card.querySelectorAll('[data-rem]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const act = btn.dataset.rem;
+            if (act === 'del') {
+              const res = await api(`/api/reminders/${r.id}`, { method: 'DELETE' });
+              state.reminders = res.reminders;
+              applyStats(res.stats);
+            } else {
+              const res = await api(`/api/reminders/${r.id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: act }),
+              });
+              state.reminders = res.reminders;
+              applyStats(res.stats);
+            }
+            renderReminders();
+          });
+        });
+        box.appendChild(card);
+      }
+    }
+
+    $('reminderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('remTitleInput').value.trim();
+      const remind_at = $('remTimeInput').value.trim();
+      if (!title || !remind_at) return;
+      const res = await api('/api/reminders', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          remind_at,
+          repeat_rule: $('remRepeatInput').value,
+          notes: $('remNotesInput').value.trim(),
+        }),
+      });
+      $('remTitleInput').value = '';
+      $('remNotesInput').value = '';
+      state.reminders = res.reminders;
+      renderReminders();
+      applyStats(res.stats);
+      showToast('Reminder set ⏰');
+    });
+
+    document.querySelectorAll('#remStatusFilters .filter-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.remStatusFilter = b.dataset.remStatus;
+        document.querySelectorAll('#remStatusFilters .filter-pill').forEach((x) => x.classList.toggle('active', x === b));
+        renderReminders();
+      });
+    });
+
+    $('saveRemPrefBtn').addEventListener('click', async () => {
+      const pref = $('remPrefInput').value.trim();
+      if (!pref) return;
+      const res = await api('/api/reminders/pref', {
+        method: 'POST',
+        body: JSON.stringify({ preference: pref }),
+      });
+      applyStats(res.stats);
+      showToast('Reminder preference saved');
+    });
+
+    // --- Focus Quest Timer ---
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
+
+    function playNeonChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.11 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.11);
+          osc.stop(ctx.currentTime + idx * 0.11 + 0.38);
+        });
+      } catch {}
+    }
+
+    function updateFocusDisplay() {
+      const m = Math.floor(state.focusRemainingSecs / 60);
+      const s = state.focusRemainingSecs % 60;
+      $('focusClock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const ratio = state.focusDurationSecs > 0 ? (1 - state.focusRemainingSecs / state.focusDurationSecs) : 0;
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+      $('focusRingProgress').style.strokeDashoffset = String(offset);
+      const mins = Math.max(1, Math.round(state.focusDurationSecs / 60));
+      $('focusRewardPreview').textContent = `+${mins * 4} XP Quest`;
+    }
+
+    function setFocusMinutes(mins) {
+      clearInterval(state.focusInterval);
+      state.focusRunning = false;
+      $('focusStartPauseBtn').textContent = '▶ Start Quest';
+      const clamped = Math.max(1, Math.min(240, Number(mins) || 25));
+      $('focusCustomMins').value = clamped;
+      state.focusDurationSecs = clamped * 60;
+      state.focusRemainingSecs = clamped * 60;
+      updateFocusDisplay();
+    }
+
+    async function completeFocusQuest() {
+      clearInterval(state.focusInterval);
+      state.focusRunning = false;
+      $('focusStartPauseBtn').textContent = '▶ Start Quest';
+      const mins = Math.max(1, Math.round(state.focusDurationSecs / 60));
+      const label = $('focusLabelInput').value.trim() || 'Deep Focus Quest';
+      playNeonChime();
+      const res = await api('/api/focus', {
+        method: 'POST',
+        body: JSON.stringify({ label, duration_mins: mins }),
+      });
+      state.focusSessions = res.sessions || [];
+      applyStats(res.stats);
+      renderFocusHistory();
+      setFocusMinutes(mins);
+      showToast(`GGs! +${res.session.xp_earned} XP logged ⚡`);
+    }
+
+    function renderFocusHistory() {
+      const box = $('focusHistoryList');
+      box.innerHTML = '';
+      if (!state.focusSessions.length) {
+        box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-muted);">No focus quests logged yet. Start one to earn XP ⚡</div>';
+        return;
+      }
+      for (const s of state.focusSessions) {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div>
+            <div class="item-title">⚡ ${escapeHtml(s.label)}</div>
+            <div class="item-tags">
+              <span class="tag-badge">${s.duration_mins}m</span>
+              <span class="tag-badge prio-low">+${s.xp_earned} XP</span>
+              <span style="color:var(--text-muted);">${(s.completed_at || '').replace('T', ' ').slice(0, 16)}</span>
+            </div>
+          </div>
+        `;
+        box.appendChild(card);
+      }
+    }
+
+    document.querySelectorAll('.focus-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.focus-preset').forEach((b) => b.classList.toggle('active', b === btn));
+        setFocusMinutes(btn.dataset.mins);
+      });
+    });
+
+    $('focusCustomMins').addEventListener('change', () => setFocusMinutes($('focusCustomMins').value));
+
+    $('focusStartPauseBtn').addEventListener('click', () => {
+      if (state.focusRunning) {
+        clearInterval(state.focusInterval);
+        state.focusRunning = false;
+        $('focusStartPauseBtn').textContent = '▶ Resume Quest';
+      } else {
+        state.focusRunning = true;
+        $('focusStartPauseBtn').textContent = '⏸ Pause';
+        state.focusInterval = setInterval(() => {
+          state.focusRemainingSecs -= 1;
+          updateFocusDisplay();
+          if (state.focusRemainingSecs <= 0) {
+            completeFocusQuest();
+          }
+        }, 1000);
+      }
+    });
+
+    $('focusResetBtn').addEventListener('click', () => setFocusMinutes($('focusCustomMins').value));
+    $('focusCompleteBtn').addEventListener('click', completeFocusQuest);
+
+    // --- Mailbox & Report Modals ---
+    async function loadMailbox(markRead = false) {
+      const data = await api('/api/mailbox');
+      const unread = data.unread_count || 0;
+      const badge = $('mailboxUnreadBadge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+
+      const box = $('mailboxContent');
+      box.innerHTML = '';
+      for (const m of (data.messages || [])) {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.style.flexDirection = 'column';
+        div.style.alignItems = 'flex-start';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;width:100%;">
+            <strong>${escapeHtml(m.title)}</strong>
+            <span class="tag-badge">${escapeHtml(m.sender || 'Ayush')}</span>
+          </div>
+          <div style="font-size:0.86rem;color:var(--text-dim);white-space:pre-wrap;line-height:1.5;">${escapeHtml(m.body)}</div>
+        `;
+        box.appendChild(div);
+      }
+      if (markRead && unread > 0) {
+        await api('/api/mailbox/read', { method: 'POST' });
+        badge.classList.add('hidden');
+      }
+    }
+
+    $('openMailboxBtn').addEventListener('click', async () => {
+      $('mailboxModal').classList.remove('hidden');
+      await loadMailbox(true);
+    });
+    $('closeMailboxBtn').addEventListener('click', () => $('mailboxModal').classList.add('hidden'));
+
+    $('openReportBtn').addEventListener('click', () => $('reportModal').classList.remove('hidden'));
+    $('closeReportBtn').addEventListener('click', () => $('reportModal').classList.add('hidden'));
+    $('cancelReportBtn').addEventListener('click', () => $('reportModal').classList.add('hidden'));
+
+    $('submitFeedbackBtn').addEventListener('click', async () => {
+      const msg = $('feedbackInput').value.trim();
+      if (!msg) return;
+      await api('/api/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ message: msg, source: 'web' }),
+      });
+      $('feedbackInput').value = '';
+      $('reportModal').classList.add('hidden');
+      showToast('Report sent to Ayush on WhatsApp ⚡');
+    });
+
+    // Global Sync Loop (Web + Telegram real-time sync)
+    async function refreshAll() {
+      try {
+        const [chatData, taskData, remData, notesData, focusData, statsData] = await Promise.all([
+          api('/api/chat/history?limit=100'),
+          api('/api/tasks'),
+          api('/api/reminders'),
+          api('/api/notes'),
+          api('/api/focus'),
+          api('/api/stats'),
+        ]);
+
+        state.messages = chatData.messages || [];
+        state.tasks = taskData.tasks || [];
+        state.reminders = remData.reminders || [];
+        state.focusSessions = focusData.sessions || [];
+        applyStats(statsData.stats, statsData.llm);
+
+        renderChat();
+        renderTasks();
+        renderReminders();
+        renderFocusHistory();
+
+        if (!state.noteDirty) {
+          state.notes = notesData.notes || [];
+          if (!state.activeNoteId && state.notes.length) {
+            selectNote(state.notes[0].id);
+          } else {
+            renderNotesList();
+          }
+        }
+      } catch (err) {
+        console.error('Sync refresh error:', err);
+      }
+    }
+
+    // Boot
+    updateFocusDisplay();
+    refreshAll().then(() => loadMailbox(false));
+    setInterval(() => {
+      if (!state.chatSending) {
+        refreshAll();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
