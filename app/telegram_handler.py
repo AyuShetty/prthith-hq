@@ -32,7 +32,7 @@ from app.notifications import send_feedback_whatsapp_alert
 logger = logging.getLogger("prthith_telegram_bot")
 
 TELEGRAM_API_BASE = "https://api.telegram.org/bot{token}/{method}"
-DEFAULT_PUBLIC_URL = "https://prthith-hq.vercel.app"
+DEFAULT_PUBLIC_URL = "https://neonmd.ayushetty.me"
 MAX_MSG_LEN = 3900
 
 
