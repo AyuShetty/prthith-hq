@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
@@ -17,6 +18,8 @@ VALID_TASK_STATUSES = ("pending", "done", "missed")
 VALID_TASK_PRIORITIES = ("high", "medium", "low")
 VALID_REMINDER_RULES = ("once", "daily", "weekly")
 VALID_REMINDER_STATUSES = ("active", "done", "snoozed")
+VALID_DSA_DIFFICULTIES = ("Easy", "Medium", "Hard")
+VALID_DSA_STATUSES = ("todo", "solved", "review")
 
 
 def _get_postgres_url() -> str | None:
@@ -235,6 +238,19 @@ def init_db() -> None:
             message TEXT NOT NULL,
             source TEXT DEFAULT 'web',
             status TEXT DEFAULT 'open',
+            created_at TEXT NOT NULL
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS dsa_problems (
+            id {id_col},
+            title TEXT NOT NULL,
+            platform TEXT NOT NULL DEFAULT 'LeetCode',
+            difficulty TEXT NOT NULL DEFAULT 'Medium' CHECK(difficulty IN ('Easy', 'Medium', 'Hard')),
+            topic TEXT NOT NULL DEFAULT 'Arrays',
+            url TEXT DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'todo' CHECK(status IN ('todo', 'solved', 'review')),
+            notes TEXT DEFAULT '',
             created_at TEXT NOT NULL
         )
         """,
@@ -660,6 +676,65 @@ def delete_reminder(reminder_id: int) -> bool:
         return bool(cur.rowcount)
 
 
+def _parse_remind_at(raw: str, ref_dt: datetime) -> datetime | None:
+    """Parse reminder timestamp strings (HH:MM, YYYY-MM-DD HH:MM, or ISO) into naive local datetime."""
+    val = (raw or "").strip()
+    if not val:
+        return None
+    time_only = re.match(r"^(\d{1,2}):(\d{2})(?::(\d{2}))?$", val)
+    if time_only:
+        hh, mm, ss = int(time_only.group(1)), int(time_only.group(2)), int(time_only.group(3) or 0)
+        if 0 <= hh <= 23 and 0 <= mm <= 59 and 0 <= ss <= 59:
+            return datetime(ref_dt.year, ref_dt.month, ref_dt.day, hh, mm, ss)
+        return None
+    try:
+        dt = datetime.fromisoformat(val.replace("Z", ""))
+        return dt.replace(tzinfo=None)
+    except ValueError:
+        pass
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %I:%M %p", "%I:%M %p"):
+        try:
+            dt = datetime.strptime(val, fmt)
+            if fmt == "%I:%M %p":
+                return datetime(ref_dt.year, ref_dt.month, ref_dt.day, dt.hour, dt.minute, 0)
+            return dt
+        except ValueError:
+            continue
+    return None
+
+
+def get_due_reminders(now_iso: str | None = None) -> list[dict[str, Any]]:
+    """Return active reminders whose scheduled remind_at is at or before now_iso."""
+    ref_dt = datetime.now()
+    if now_iso:
+        parsed_now = _parse_remind_at(now_iso, ref_dt)
+        if parsed_now is not None:
+            ref_dt = parsed_now
+
+    due: list[dict[str, Any]] = []
+    for rem in list_reminders(status="active"):
+        sched = _parse_remind_at(str(rem.get("remind_at") or ""), ref_dt)
+        if sched is not None and sched <= ref_dt:
+            due.append(rem)
+    return due
+
+
+def advance_or_complete_reminder(reminder_id: int) -> dict[str, Any] | None:
+    """Mark 'once' reminders done, or advance 'daily' (+1d) / 'weekly' (+7d) so they never double-fire."""
+    existing = get_reminder(reminder_id)
+    if not existing:
+        return None
+    rule = str(existing.get("repeat_rule") or "once").lower()
+    if rule in ("daily", "weekly"):
+        delta_days = 1 if rule == "daily" else 7
+        ref_dt = datetime.now()
+        parsed = _parse_remind_at(str(existing.get("remind_at") or ""), ref_dt) or ref_dt
+        next_dt = parsed + timedelta(days=delta_days)
+        next_str = next_dt.strftime("%Y-%m-%d %H:%M")
+        return update_reminder(reminder_id, {"remind_at": next_str, "status": "active"})
+    return update_reminder(reminder_id, {"status": "done"})
+
+
 # --- Notes (HackMD Markdown docs) helpers ---
 
 
@@ -843,6 +918,8 @@ def get_stats() -> dict[str, Any]:
         active_reminders = conn.execute("SELECT COUNT(*) AS c FROM reminders WHERE status = 'active'").fetchone()["c"]
         notes_count = conn.execute("SELECT COUNT(*) AS c FROM notes").fetchone()["c"]
         sessions_count = conn.execute("SELECT COUNT(*) AS c FROM focus_sessions").fetchone()["c"]
+        dsa_total = conn.execute("SELECT COUNT(*) AS c FROM dsa_problems").fetchone()["c"]
+        dsa_solved = conn.execute("SELECT COUNT(*) AS c FROM dsa_problems WHERE status = 'solved'").fetchone()["c"]
         ph = "%s" if _is_postgres() else "?"
         today_mins_row = conn.execute(
             f"SELECT COALESCE(SUM(duration_mins), 0) AS m FROM focus_sessions WHERE completed_at LIKE {ph}",
@@ -859,9 +936,144 @@ def get_stats() -> dict[str, Any]:
             "active_reminders": int(active_reminders),
             "notes_count": int(notes_count),
             "sessions_count": int(sessions_count),
+            "dsa_total": int(dsa_total),
+            "dsa_solved": int(dsa_solved),
             "focus_mins_today": focus_mins_today,
             "reminder_preference": meta_map.get("reminder_preference", ""),
         }
+
+
+# --- DSA / Coding Grind Log helpers ---
+
+
+def _normalize_dsa_difficulty(raw: str | None) -> str:
+    val = (raw or "Medium").strip().lower()
+    if val == "easy":
+        return "Easy"
+    if val == "hard":
+        return "Hard"
+    return "Medium"
+
+
+def list_dsa(status: str | None = None, difficulty: str | None = None) -> list[dict[str, Any]]:
+    """Return DSA problems ordered by status (todo -> review -> solved) and newest first."""
+    clauses: list[str] = []
+    params: list[Any] = []
+    ph = "%s" if _is_postgres() else "?"
+    if status and status in VALID_DSA_STATUSES:
+        clauses.append(f"status = {ph}")
+        params.append(status)
+    if difficulty:
+        norm_diff = _normalize_dsa_difficulty(difficulty)
+        if norm_diff in VALID_DSA_DIFFICULTIES:
+            clauses.append(f"difficulty = {ph}")
+            params.append(norm_diff)
+    where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    query = f"""
+        SELECT * FROM dsa_problems
+        {where_sql}
+        ORDER BY
+            CASE status WHEN 'todo' THEN 0 WHEN 'review' THEN 1 ELSE 2 END,
+            id DESC
+    """
+    with get_conn() as conn:
+        return [dict(r) for r in conn.execute(query, params).fetchall()]
+
+
+def get_dsa(problem_id: int) -> dict[str, Any] | None:
+    """Return a single DSA problem by ID or None."""
+    ph = "%s" if _is_postgres() else "?"
+    with get_conn() as conn:
+        row = conn.execute(f"SELECT * FROM dsa_problems WHERE id = {ph}", (problem_id,)).fetchone()
+        return dict(row) if row else None
+
+
+def create_dsa(data: dict[str, Any]) -> dict[str, Any]:
+    """Create a DSA problem entry and return it."""
+    title = (data.get("title") or "").strip()
+    if not title:
+        raise ValueError("Problem title cannot be empty")
+    platform = (data.get("platform") or "LeetCode").strip() or "LeetCode"
+    difficulty = _normalize_dsa_difficulty(data.get("difficulty"))
+    topic = (data.get("topic") or "Arrays").strip() or "Arrays"
+    url = (data.get("url") or "").strip()
+    status = str(data.get("status") or "todo").strip().lower()
+    if status not in VALID_DSA_STATUSES:
+        status = "todo"
+    notes = (data.get("notes") or "").strip()
+    now_iso = datetime.now().isoformat(timespec="seconds")
+
+    is_pg = _is_postgres()
+    with get_conn() as conn:
+        if is_pg:
+            cur = conn.execute(
+                """
+                INSERT INTO dsa_problems (title, platform, difficulty, topic, url, status, notes, created_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (title, platform, difficulty, topic, url, status, notes, now_iso),
+            )
+            new_id = cur.fetchone()["id"]
+            row = conn.execute("SELECT * FROM dsa_problems WHERE id = %s", (new_id,)).fetchone()
+        else:
+            cur = conn.execute(
+                """
+                INSERT INTO dsa_problems (title, platform, difficulty, topic, url, status, notes, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (title, platform, difficulty, topic, url, status, notes, now_iso),
+            )
+            row = conn.execute("SELECT * FROM dsa_problems WHERE id = ?", (cur.lastrowid,)).fetchone()
+        return dict(row)
+
+
+def update_dsa(problem_id: int, updates: dict[str, Any]) -> dict[str, Any] | None:
+    """Update allowed fields on a DSA problem and return updated row or None."""
+    allowed = {"title", "platform", "difficulty", "topic", "url", "status", "notes"}
+    clean: dict[str, Any] = {}
+    for k, v in updates.items():
+        if k not in allowed or v is None:
+            continue
+        if k == "title":
+            val = str(v).strip()
+            if not val:
+                raise ValueError("Problem title cannot be empty")
+            clean[k] = val
+        elif k == "difficulty":
+            clean[k] = _normalize_dsa_difficulty(str(v))
+        elif k == "status":
+            s = str(v).strip().lower()
+            if s in VALID_DSA_STATUSES:
+                clean[k] = s
+        elif k == "platform":
+            clean[k] = str(v).strip() or "LeetCode"
+        elif k == "topic":
+            clean[k] = str(v).strip() or "Arrays"
+        else:
+            clean[k] = str(v).strip()
+
+    existing = get_dsa(problem_id)
+    if not existing:
+        return None
+    if not clean:
+        return existing
+
+    ph = "%s" if _is_postgres() else "?"
+    set_clause = ", ".join(f"{col} = {ph}" for col in clean)
+    params = list(clean.values()) + [problem_id]
+    with get_conn() as conn:
+        conn.execute(f"UPDATE dsa_problems SET {set_clause} WHERE id = {ph}", params)
+        row = conn.execute(f"SELECT * FROM dsa_problems WHERE id = {ph}", (problem_id,)).fetchone()
+        return dict(row) if row else None
+
+
+def delete_dsa(problem_id: int) -> bool:
+    """Delete a DSA problem by ID."""
+    ph = "%s" if _is_postgres() else "?"
+    with get_conn() as conn:
+        cur = conn.execute(f"DELETE FROM dsa_problems WHERE id = {ph}", (problem_id,))
+        return bool(cur.rowcount)
 
 
 # --- Feedback helpers ---

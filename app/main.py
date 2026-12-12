@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from datetime import datetime
 import os
 from pathlib import Path
 from typing import Any, Literal
@@ -20,19 +21,25 @@ from app.db import (
     _is_postgres,
     add_feedback,
     add_mailbox_message,
+    advance_or_complete_reminder,
     clear_messages,
     count_unread_mailbox,
+    create_dsa,
     create_note,
     create_reminder,
     create_task,
+    delete_dsa,
     delete_note,
     delete_reminder,
     delete_task,
     get_conn,
+    get_due_reminders,
     get_messages,
+    get_meta,
     get_note,
     get_stats,
     init_db,
+    list_dsa,
     list_feedback,
     list_focus_sessions,
     list_mailbox,
@@ -43,11 +50,13 @@ from app.db import (
     log_focus_session,
     mark_mailbox_read,
     set_meta,
+    update_dsa,
     update_note,
     update_reminder,
     update_task,
 )
 from app.notifications import send_feedback_whatsapp_alert
+import app.telegram_handler as telegram_handler
 from app.telegram_handler import (
     DEFAULT_PUBLIC_URL,
     _tg_call,
@@ -164,6 +173,26 @@ class FeedbackCreate(BaseModel):
 
 class SetWebhookRequest(BaseModel):
     webhook_url: str | None = None
+
+
+class DsaCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=300)
+    platform: str = Field(default="LeetCode", max_length=60)
+    difficulty: Literal["Easy", "Medium", "Hard"] = "Medium"
+    topic: str = Field(default="Arrays", max_length=100)
+    url: str = Field(default="", max_length=500)
+    status: Literal["todo", "solved", "review"] = "todo"
+    notes: str = Field(default="", max_length=4000)
+
+
+class DsaUpdate(BaseModel):
+    title: str | None = Field(default=None, max_length=300)
+    platform: str | None = Field(default=None, max_length=60)
+    difficulty: Literal["Easy", "Medium", "Hard"] | None = None
+    topic: str | None = Field(default=None, max_length=100)
+    url: str | None = Field(default=None, max_length=500)
+    status: Literal["todo", "solved", "review"] | None = None
+    notes: str | None = Field(default=None, max_length=4000)
 
 
 # --- Middleware & Core Routes ---
@@ -349,6 +378,79 @@ def api_set_reminder_pref(req: ReminderPrefUpdate) -> dict[str, Any]:
     init_db()
     pref = set_meta("reminder_preference", req.preference.strip())
     return {"ok": True, "preference": pref, "stats": get_stats()}
+
+
+@app.api_route("/api/cron/reminders", methods=["GET", "POST"])
+def api_cron_reminders() -> dict[str, Any]:
+    load_env_file()
+    init_db()
+    now_iso = datetime.now().isoformat(timespec="seconds")
+    due = get_due_reminders(now_iso)
+    chat_id = get_meta("last_telegram_chat_id")
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id_configured = bool(chat_id)
+    sent_count = 0
+
+    if chat_id and due:
+        with httpx.Client(timeout=30.0) as client:
+            for rem in due:
+                notes_line = f"\n_{rem['notes']}_" if rem.get("notes") else ""
+                msg = (
+                    f"⏰ **Reminder Ping (`#{rem['id']}`)**\n"
+                    f"**{rem['title']}**\n"
+                    f"Scheduled: `{rem['remind_at']}` ({rem['repeat_rule']}){notes_line}"
+                )
+                if telegram_handler.send_text(client, token, chat_id, msg):
+                    advance_or_complete_reminder(int(rem["id"]))
+                    sent_count += 1
+
+    return {
+        "checked": len(due),
+        "sent": sent_count,
+        "chat_id_configured": chat_id_configured,
+    }
+
+
+# --- DSA / Coding Grind Log Endpoints ---
+
+
+@app.get("/api/dsa")
+def api_list_dsa(status: str | None = None, difficulty: str | None = None) -> dict[str, Any]:
+    init_db()
+    return {
+        "problems": list_dsa(status=status, difficulty=difficulty),
+        "stats": get_stats(),
+    }
+
+
+@app.post("/api/dsa", status_code=201)
+def api_create_dsa(req: DsaCreate) -> dict[str, Any]:
+    init_db()
+    try:
+        problem = create_dsa(req.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"problem": problem, "problems": list_dsa(), "stats": get_stats()}
+
+
+@app.patch("/api/dsa/{problem_id}")
+def api_update_dsa(problem_id: int, req: DsaUpdate) -> dict[str, Any]:
+    init_db()
+    try:
+        updated = update_dsa(problem_id, req.model_dump(exclude_unset=True))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not updated:
+        raise HTTPException(status_code=404, detail="DSA problem not found")
+    return {"problem": updated, "problems": list_dsa(), "stats": get_stats()}
+
+
+@app.delete("/api/dsa/{problem_id}")
+def api_delete_dsa(problem_id: int) -> dict[str, Any]:
+    init_db()
+    if not delete_dsa(problem_id):
+        raise HTTPException(status_code=404, detail="DSA problem not found")
+    return {"deleted": True, "id": problem_id, "problems": list_dsa(), "stats": get_stats()}
 
 
 # --- HackMD Notes CRUD Endpoints ---

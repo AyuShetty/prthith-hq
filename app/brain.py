@@ -340,11 +340,24 @@ def _call_openai_sync(
     if not api_key:
         return None, "missing_key", model
 
-    messages_payload: list[dict[str, str]] = [{"role": "system", "content": system_instruction}]
+    messages_payload: list[dict[str, Any]] = [{"role": "system", "content": system_instruction}]
     for m in prompt_messages:
         role = "assistant" if m.get("role") == "assistant" else "user"
         content = str(m.get("content") or "")
-        if content:
+        img_b64 = m.get("image_base64")
+        img_mime = m.get("image_mime")
+        if img_b64 and img_mime:
+            parts_oai: list[dict[str, Any]] = []
+            if content:
+                parts_oai.append({"type": "text", "text": content})
+            parts_oai.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:{img_mime};base64,{img_b64}"},
+                }
+            )
+            messages_payload.append({"role": role, "content": parts_oai})
+        elif content:
             messages_payload.append({"role": role, "content": content})
 
     try:
@@ -388,12 +401,24 @@ def _call_gemini_sync(
     contents_payload: list[dict[str, Any]] = []
     for m in prompt_messages:
         content = str(m.get("content") or "")
-        if not content:
+        parts_gem: list[dict[str, Any]] = []
+        if content:
+            parts_gem.append({"text": content})
+        if m.get("image_base64") and m.get("image_mime"):
+            parts_gem.append(
+                {
+                    "inline_data": {
+                        "mime_type": m["image_mime"],
+                        "data": m["image_base64"],
+                    }
+                }
+            )
+        if not parts_gem:
             continue
         contents_payload.append(
             {
                 "role": "model" if m.get("role") == "assistant" else "user",
-                "parts": [{"text": content}],
+                "parts": parts_gem,
             }
         )
 
@@ -456,12 +481,20 @@ def get_active_llm_status() -> dict[str, Any]:
     }
 
 
-def chat(message: str, source: str = "web") -> dict[str, Any]:
-    """Process a user message with OpenAI GPT primary + Gemini fallback, execute actions, and persist turns."""
+def chat(
+    message: str,
+    source: str = "web",
+    image_base64: str | None = None,
+    image_mime: str | None = None,
+) -> dict[str, Any]:
+    """Process a user message (plus optional image) with OpenAI GPT primary + Gemini fallback, execute actions, and persist turns."""
     load_env_file()
     clean_msg = (message or "").strip()
     if not clean_msg:
-        raise ValueError("Message cannot be empty")
+        if image_base64:
+            clean_msg = "Analyze this image and explain it clearly."
+        else:
+            raise ValueError("Message cannot be empty")
 
     # Fetch shared history BEFORE inserting this user turn
     history = get_messages(limit=16)
@@ -470,7 +503,11 @@ def chat(message: str, source: str = "web") -> dict[str, Any]:
         for m in history
         if m.get("content")
     ]
-    prompt_messages.append({"role": "user", "content": clean_msg})
+    user_turn: dict[str, Any] = {"role": "user", "content": clean_msg}
+    if image_base64 and image_mime:
+        user_turn["image_base64"] = image_base64
+        user_turn["image_mime"] = image_mime
+    prompt_messages.append(user_turn)
 
     system_prompt = _build_system_prompt()
     raw_reply: str | None = None
@@ -507,7 +544,8 @@ def chat(message: str, source: str = "web") -> dict[str, Any]:
     # Sanitize any accidental double-hyphens or em-dashes outside code fences
     reply_text = reply_text.replace("\u2014", ",")
 
-    user_msg = add_message(role="user", content=clean_msg, source=source)
+    stored_user_msg = f"[Photo] {clean_msg}" if (image_base64 and not clean_msg.startswith("[Photo]")) else clean_msg
+    user_msg = add_message(role="user", content=stored_user_msg, source=source)
     assistant_msg = add_message(role="assistant", content=reply_text, source=source)
 
     return {

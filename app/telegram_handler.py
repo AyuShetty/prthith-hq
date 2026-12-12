@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 from datetime import date
 import logging
+import re
 from typing import Any
 
 import httpx
@@ -122,6 +124,7 @@ def _help_text() -> str:
         "• `/remind <time | title>` : add a reminder (e.g. `/remind 21:30 | Revise Graphs`)\n"
         "• `/reminders` : list active & snoozed reminders\n"
         "• `/note <title | markdown>` : create a synced HackMD note\n"
+        "• Send a **photo** with `/note` (or `save note` / `hackmd`) : convert whiteboard/notes photo to HackMD\n"
         "• `/notes` : view saved HackMD notes\n"
         "• `/focus <mins>` : log a Focus Quest sprint & earn XP\n"
         "• `/feedback <msg>` : send bug report / alert to Ayush\n\n"
@@ -176,12 +179,128 @@ def _format_reminders_output() -> str:
     return "\n".join(lines)
 
 
+def _download_telegram_photo(
+    client: httpx.Client,
+    token: str,
+    photos: list[dict[str, Any]],
+) -> tuple[str | None, str | None, str | None]:
+    """Fetch highest-res Telegram PhotoSize via getFile and return (base64, mime, error)."""
+    file_id = (photos[-1] or {}).get("file_id")
+    if not file_id:
+        return None, None, "missing_file_id"
+
+    info = _tg_call(client, token, "getFile", {"file_id": file_id})
+    file_path = (info.get("result") or {}).get("file_path") if info.get("ok") else None
+    if not file_path:
+        return None, None, str(info.get("error") or info.get("description") or "getFile_failed")
+
+    file_url = f"https://api.telegram.org/file/bot{token}/{file_path.lstrip('/')}"
+    try:
+        resp = client.get(file_url, timeout=40.0)
+        if resp.status_code != 200 or not resp.content:
+            return None, None, f"download_http_{resp.status_code}"
+    except Exception as exc:
+        return None, None, str(exc)
+
+    lower = file_path.lower()
+    if lower.endswith(".png"):
+        mime = "image/png"
+    elif lower.endswith(".webp"):
+        mime = "image/webp"
+    elif lower.endswith(".gif"):
+        mime = "image/gif"
+    else:
+        mime = "image/jpeg"
+    return base64.b64encode(resp.content).decode("ascii"), mime, None
+
+
+def _extract_note_title(markdown_text: str, caption_hint: str) -> str:
+    """Derive a clean HackMD note title from generated Markdown heading or caption."""
+    for line in (markdown_text or "").splitlines():
+        m = re.match(r"^#{1,3}\s+(.+)$", line.strip())
+        if m:
+            cleaned = re.sub(r"[*`]+", "", m.group(1)).strip()
+            if cleaned:
+                return cleaned[:120]
+    hint = re.sub(r"\b(save note|hackmd)\b", "", caption_hint or "", flags=re.IGNORECASE).strip(" :-|")
+    if hint:
+        return hint[:80]
+    return "Photo Note"
+
+
 def handle_message(client: httpx.Client, token: str, message: dict[str, Any]) -> dict[str, Any]:
     """Process one Telegram message update and stay 100% synced with the web battlestation."""
     chat_obj = message.get("chat") or {}
     chat_id = chat_obj.get("id")
     if chat_id is None:
         return {"handled": False, "reason": "missing_chat_id"}
+
+    set_meta("last_telegram_chat_id", str(chat_id))
+
+    photos = message.get("photo")
+    if isinstance(photos, list) and photos:
+        _tg_call(client, token, "sendChatAction", {"chat_id": chat_id, "action": "typing"})
+        caption = (message.get("caption") or "").strip()
+        img_b64, img_mime, dl_err = _download_telegram_photo(client, token, photos)
+        if not img_b64 or not img_mime:
+            sent = send_text(client, token, chat_id, f"couldn't grab that photo rn TwT (`{dl_err}`)")
+            return {"handled": True, "action": "photo_error", "error": dl_err, "sent": sent}
+
+        cap_low = caption.lower()
+        save_to_note = cap_low.startswith("/note") or "save note" in cap_low or "hackmd" in cap_low
+        if save_to_note:
+            topic_hint = re.sub(r"^/note(?:@\S+)?\s*", "", caption, flags=re.IGNORECASE).strip()
+            prompt = (
+                "Convert this photo into clean, structured HackMD Markdown notes "
+                "(start with a `# Title` heading, use clear sections, bullet points, and fenced code blocks if applicable). "
+                "Do not emit ACTION blocks."
+            )
+            if topic_hint:
+                prompt += f" User context: {topic_hint}"
+            result = brain_chat(
+                message=prompt,
+                source="telegram",
+                image_base64=img_b64,
+                image_mime=img_mime,
+            )
+            note = None
+            for act in result.get("actions") or []:
+                if act.get("type") == "create_note" and isinstance(act.get("note"), dict):
+                    note = act["note"]
+                    break
+            if note is None:
+                title = _extract_note_title(result["reply"], topic_hint)
+                note = create_note({"title": title, "content": result["reply"], "tags": "telegram, photo"})
+            sent = send_text(
+                client,
+                token,
+                chat_id,
+                f"📝 saved photo to HackMD note `#{note['id']}`: **{note['title']}** (synced to Notes tab ⚡)",
+            )
+            return {
+                "handled": True,
+                "action": "photo_note",
+                "created": True,
+                "note": note,
+                "provider": result["provider"],
+                "sent": sent,
+            }
+
+        prompt = caption or "Analyze this photo and explain it clearly."
+        result = brain_chat(
+            message=prompt,
+            source="telegram",
+            image_base64=img_b64,
+            image_mime=img_mime,
+        )
+        sent = send_text(client, token, chat_id, result["reply"])
+        return {
+            "handled": True,
+            "action": "photo_chat",
+            "provider": result["provider"],
+            "actions": result["actions"],
+            "sent": sent,
+        }
 
     text = (message.get("text") or message.get("caption") or "").strip()
     if not text:

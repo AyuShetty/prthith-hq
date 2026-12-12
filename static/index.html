@@ -921,6 +921,207 @@
     .prio-medium { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.32); color: #FCD34D; }
     .prio-low { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.32); color: #6EE7B7; }
 
+    /* DSA Log difficulty & status pills */
+    .diff-easy, .dsa-status-solved {
+      background: rgba(16, 185, 129, 0.10);
+      border-color: rgba(16, 185, 129, 0.32);
+      color: #6EE7B7;
+    }
+    .diff-medium, .dsa-status-review {
+      background: rgba(245, 158, 11, 0.10);
+      border-color: rgba(245, 158, 11, 0.32);
+      color: #FCD34D;
+    }
+    .diff-hard {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: #FDA4AF;
+    }
+    .dsa-status-todo {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: var(--accent-ice);
+    }
+
+    .dsa-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent-ice);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+    }
+    .dsa-link:hover {
+      text-decoration: underline;
+      color: #FFFFFF;
+    }
+
+    /* Ambient Audio Bar in Focus Quest */
+    .ambient-bar {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ambient-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ambient-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .ambient-vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ambient-slider {
+      width: 96px;
+      accent-color: var(--accent-bright);
+      cursor: pointer;
+    }
+
+    .ambient-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Cmd+K Pill & Command Palette Modal */
+    .cmd-kbd {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-ice);
+    }
+
+    .cmd-modal-box {
+      width: 100%;
+      max-width: 600px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.88), var(--edge-blue);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cmd-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-input);
+    }
+
+    .cmd-input {
+      flex: 1;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      font-size: 0.94rem !important;
+      color: var(--text-main);
+    }
+
+    .cmd-list {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cmd-group-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 8px 10px 4px;
+    }
+
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.86rem;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .cmd-item:hover,
+    .cmd-item.selected {
+      background: rgba(37, 99, 235, 0.15);
+      border-color: rgba(59, 130, 246, 0.36);
+    }
+
+    .cmd-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .cmd-item-title {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cmd-item-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .cmd-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-input);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
     /* Tab 5: Focus Quest Timer */
     .focus-grid {
       display: grid;
@@ -1115,6 +1316,14 @@
             <strong id="streakDays">1</strong>d
           </span>
         </div>
+        <button class="hud-btn" id="openCmdPaletteBtn" type="button" title="Command Palette (Cmd+K / Ctrl+K)">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>Command</span>
+          <kbd class="cmd-kbd mono">⌘K</kbd>
+        </button>
         <button class="hud-btn" id="openMailboxBtn" type="button">
           <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect width="20" height="16" x="2" y="4" rx="2"></rect>
@@ -1180,6 +1389,14 @@
           <circle cx="12" cy="12" r="2"></circle>
         </svg>
         <span>Focus Quest</span>
+      </button>
+      <button class="tab-btn" data-tab="dsa" type="button">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+          <line x1="14" x2="10" y1="4" y2="20"></line>
+        </svg>
+        <span>DSA Log</span>
       </button>
     </nav>
 
@@ -1401,6 +1618,28 @@
                 <span>Complete &amp; Claim XP</span>
               </button>
             </div>
+
+            <div class="ambient-bar">
+              <div class="ambient-head">
+                <span class="ambient-label">
+                  <svg class="icon-svg-sm" style="color:var(--accent-bright);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                  </svg>
+                  <span>Ambient Audio</span>
+                </span>
+                <div class="ambient-vol-wrap">
+                  <span class="mono" id="ambientVolLabel" style="font-size:0.72rem;color:var(--text-muted);">35%</span>
+                  <input type="range" id="ambientVolSlider" class="ambient-slider" min="0" max="100" value="35" aria-label="Ambient audio volume" />
+                </div>
+              </div>
+              <div class="ambient-pills" id="ambientModePills">
+                <button class="filter-pill ambient-pill active" data-sound="off" type="button">Off</button>
+                <button class="filter-pill ambient-pill" data-sound="rain" type="button">Rain</button>
+                <button class="filter-pill ambient-pill" data-sound="pad" type="button">Midnight Pad</button>
+                <button class="filter-pill ambient-pill" data-sound="brown" type="button">Brown Noise</button>
+              </div>
+            </div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px;">
@@ -1414,6 +1653,55 @@
             <div class="card-list" id="focusHistoryList" style="max-height:380px;"></div>
           </div>
         </div>
+      </section>
+
+      <!-- Tab 6: DSA / Coding Grind Log -->
+      <section class="tab-view" id="tab-dsa">
+        <form class="form-row" id="dsaForm">
+          <input type="text" id="dsaTitleInput" placeholder="Problem title (e.g. LRU Cache)" style="flex:1.8;min-width:170px;" required />
+          <select id="dsaPlatformInput" title="Platform">
+            <option value="LeetCode">LeetCode</option>
+            <option value="NeetCode">NeetCode</option>
+            <option value="Codeforces">Codeforces</option>
+            <option value="GFG">GFG</option>
+            <option value="AtCoder">AtCoder</option>
+            <option value="Other">Other</option>
+          </select>
+          <select id="dsaDifficultyInput" title="Difficulty">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+          <input type="text" id="dsaTopicInput" placeholder="Topic (e.g. Trees, DP)" style="flex:1;min-width:130px;" />
+          <input type="text" id="dsaUrlInput" placeholder="URL (optional)" style="flex:1.2;min-width:140px;" />
+          <select id="dsaStatusInput" title="Status">
+            <option value="todo">Todo</option>
+            <option value="solved">Solved</option>
+            <option value="review">Review</option>
+          </select>
+          <input type="text" id="dsaNotesInput" placeholder="Notes / pattern (optional)" style="flex:1.4;min-width:150px;" />
+          <button class="btn btn-primary" type="submit">+ Log Problem</button>
+        </form>
+
+        <div class="filter-bar">
+          <div class="filter-group" id="dsaStatusFilters">
+            <button class="filter-pill active" data-dsa-status="ALL" type="button">All</button>
+            <button class="filter-pill" data-dsa-status="todo" type="button">Todo</button>
+            <button class="filter-pill" data-dsa-status="review" type="button">Review</button>
+            <button class="filter-pill" data-dsa-status="solved" type="button">Solved</button>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div class="filter-group" id="dsaDiffFilters">
+              <button class="filter-pill active" data-dsa-diff="ALL" type="button">All Diff</button>
+              <button class="filter-pill" data-dsa-diff="Easy" type="button">Easy</button>
+              <button class="filter-pill" data-dsa-diff="Medium" type="button">Medium</button>
+              <button class="filter-pill" data-dsa-diff="Hard" type="button">Hard</button>
+            </div>
+            <span class="tag-badge" id="dsaSummaryCount">0 solved</span>
+          </div>
+        </div>
+
+        <div class="card-list" id="dsaList"></div>
       </section>
     </main>
   </div>
@@ -1500,6 +1788,25 @@
     </div>
   </div>
 
+  <!-- Command Palette Modal (Cmd+K / Ctrl+K) -->
+  <div class="modal-backdrop hidden" id="cmdPaletteModal">
+    <div class="cmd-modal-box" role="dialog" aria-modal="true" aria-label="Command Palette">
+      <div class="cmd-input-wrap">
+        <svg class="icon-svg" style="color:var(--accent-bright);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="text" class="cmd-input" id="cmdPaletteInput" placeholder="Jump to tab, HackMD note, or quick command..." autocomplete="off" />
+        <kbd class="cmd-kbd mono">ESC</kbd>
+      </div>
+      <div class="cmd-list" id="cmdPaletteList"></div>
+      <div class="cmd-footer">
+        <span>↑↓ navigate · ↵ run</span>
+        <span>PRTHITH.OS // CMD+K</span>
+      </div>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 
   <script>
@@ -1510,6 +1817,7 @@
       reminders: [],
       notes: [],
       focusSessions: [],
+      dsaProblems: [],
       activeNoteId: null,
       noteDirty: false,
       noteSaveTimer: null,
@@ -1517,11 +1825,17 @@
       taskCatFilter: 'ALL',
       taskStatusFilter: 'ALL',
       remStatusFilter: 'ALL',
+      dsaStatusFilter: 'ALL',
+      dsaDiffFilter: 'ALL',
       chatSending: false,
       focusDurationSecs: 25 * 60,
       focusRemainingSecs: 25 * 60,
       focusRunning: false,
       focusInterval: null,
+      ambientMode: 'off',
+      ambientVolume: 0.35,
+      cmdSelectedIdx: 0,
+      cmdItems: [],
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1701,13 +2015,14 @@
     }
 
     // Tabs
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === `tab-${tab}`));
+    }
+
     document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        state.activeTab = tab;
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === `tab-${tab}`));
-      });
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     // --- Chat ---
@@ -2365,6 +2680,517 @@
     $('focusResetBtn').addEventListener('click', () => setFocusMinutes($('focusCustomMins').value));
     $('focusCompleteBtn').addEventListener('click', completeFocusQuest);
 
+    // --- Procedural Web Audio Ambient Soundscapes ---
+    const ambientAudio = {
+      ctx: null,
+      masterGain: null,
+      activeNodes: [],
+      stopTimer: null,
+    };
+
+    function _cleanupAmbientNodes() {
+      for (const n of ambientAudio.activeNodes) {
+        try { if (typeof n.stop === 'function') n.stop(); } catch {}
+        try { if (typeof n.disconnect === 'function') n.disconnect(); } catch {}
+      }
+      ambientAudio.activeNodes = [];
+    }
+
+    function _createNoiseBuffer(ctx, kind) {
+      const sampleRate = ctx.sampleRate || 44100;
+      const len = sampleRate * 4;
+      const buf = ctx.createBuffer(1, len, sampleRate);
+      const data = buf.getChannelData(0);
+      if (kind === 'brown') {
+        let lastOut = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.02 * white) / 1.02;
+          data[i] = Math.max(-1, Math.min(1, lastOut * 3.2));
+        }
+      } else {
+        // Pink-tinted noise for smooth Rain texture
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+          b6 = white * 0.115926;
+        }
+      }
+      return buf;
+    }
+
+    function _targetAmbientGain(mode) {
+      const base = Math.max(0.0001, state.ambientVolume);
+      if (mode === 'pad') return base * 0.22;
+      if (mode === 'brown') return base * 0.45;
+      return base * 0.38;
+    }
+
+    function setAmbientSound(mode) {
+      state.ambientMode = mode;
+      document.querySelectorAll('#ambientModePills .ambient-pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.sound === mode);
+      });
+      clearTimeout(ambientAudio.stopTimer);
+
+      if (mode === 'off') {
+        if (ambientAudio.ctx && ambientAudio.masterGain) {
+          const now = ambientAudio.ctx.currentTime;
+          ambientAudio.masterGain.gain.cancelScheduledValues(now);
+          ambientAudio.masterGain.gain.setValueAtTime(Math.max(0.0001, ambientAudio.masterGain.gain.value), now);
+          ambientAudio.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+          ambientAudio.stopTimer = setTimeout(_cleanupAmbientNodes, 380);
+        } else {
+          _cleanupAmbientNodes();
+        }
+        return;
+      }
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        showToast('Web Audio not supported in this browser');
+        return;
+      }
+      if (!ambientAudio.ctx) {
+        ambientAudio.ctx = new AudioCtx();
+      }
+      const ctx = ambientAudio.ctx;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      _cleanupAmbientNodes();
+      const master = ctx.createGain();
+      const now = ctx.currentTime;
+      master.gain.setValueAtTime(0.0001, now);
+      master.connect(ctx.destination);
+      ambientAudio.masterGain = master;
+      ambientAudio.activeNodes.push(master);
+
+      if (mode === 'rain') {
+        const src = ctx.createBufferSource();
+        src.buffer = _createNoiseBuffer(ctx, 'rain');
+        src.loop = true;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 950;
+        bp.Q.value = 0.6;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 2600;
+
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = 0.16;
+        lfoGain.gain.value = 180;
+        lfo.connect(lfoGain);
+        lfoGain.connect(bp.frequency);
+
+        src.connect(bp);
+        bp.connect(lp);
+        lp.connect(master);
+        src.start();
+        lfo.start();
+        ambientAudio.activeNodes.push(src, bp, lp, lfo, lfoGain);
+      } else if (mode === 'brown') {
+        const src = ctx.createBufferSource();
+        src.buffer = _createNoiseBuffer(ctx, 'brown');
+        src.loop = true;
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 340;
+
+        src.connect(lp);
+        lp.connect(master);
+        src.start();
+        ambientAudio.activeNodes.push(src, lp);
+      } else if (mode === 'pad') {
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 420;
+        lp.connect(master);
+
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.frequency.value = 0.09;
+        lfoGain.gain.value = 130;
+        lfo.connect(lfoGain);
+        lfoGain.connect(lp.frequency);
+        lfo.start();
+        ambientAudio.activeNodes.push(lp, lfo, lfoGain);
+
+        const voices = [
+          { freq: 110.0, type: 'sine', gain: 0.45 },
+          { freq: 164.81, type: 'sine', gain: 0.30 },
+          { freq: 220.4, type: 'triangle', gain: 0.16 },
+        ];
+        for (const v of voices) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = v.type;
+          osc.frequency.value = v.freq;
+          g.gain.value = v.gain;
+          osc.connect(g);
+          g.connect(lp);
+          osc.start();
+          ambientAudio.activeNodes.push(osc, g);
+        }
+      }
+
+      master.gain.exponentialRampToValueAtTime(_targetAmbientGain(mode), now + 0.5);
+    }
+
+    function toggleFocusRainAudio() {
+      if (state.ambientMode === 'rain') {
+        setAmbientSound('off');
+        showToast('Ambient rain off');
+      } else {
+        setAmbientSound('rain');
+        showToast('Focus Rain audio on');
+      }
+    }
+
+    document.querySelectorAll('#ambientModePills .ambient-pill').forEach((btn) => {
+      btn.addEventListener('click', () => setAmbientSound(btn.dataset.sound));
+    });
+
+    $('ambientVolSlider').addEventListener('input', (e) => {
+      const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+      state.ambientVolume = pct / 100;
+      $('ambientVolLabel').textContent = `${pct}%`;
+      if (ambientAudio.ctx && ambientAudio.masterGain && state.ambientMode !== 'off') {
+        const now = ambientAudio.ctx.currentTime;
+        ambientAudio.masterGain.gain.setTargetAtTime(_targetAmbientGain(state.ambientMode), now, 0.08);
+      }
+    });
+
+    // --- DSA / Coding Grind Log ---
+    function renderDsa() {
+      const box = $('dsaList');
+      if (!box) return;
+      box.innerHTML = '';
+      const total = state.dsaProblems.length;
+      const solvedCount = state.dsaProblems.filter((p) => p.status === 'solved').length;
+      $('dsaSummaryCount').textContent = `${solvedCount} / ${total} solved`;
+
+      const filtered = state.dsaProblems.filter((p) => {
+        if (state.dsaStatusFilter !== 'ALL' && p.status !== state.dsaStatusFilter) return false;
+        if (state.dsaDiffFilter !== 'ALL' && p.difficulty !== state.dsaDiffFilter) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);">No DSA problems logged in this filter yet</div>';
+        return;
+      }
+
+      for (const p of filtered) {
+        const card = document.createElement('div');
+        card.className = `item-card ${p.status === 'solved' ? 'done' : ''}`;
+        const diffCls = `diff-${String(p.difficulty || 'Medium').toLowerCase()}`;
+        const statCls = `dsa-status-${String(p.status || 'todo').toLowerCase()}`;
+        const safeUrl = /^https?:\/\//i.test(p.url || '') ? p.url : '';
+        card.innerHTML = `
+          <div class="item-left">
+            <input type="checkbox" ${p.status === 'solved' ? 'checked' : ''} title="Toggle solved" style="width:18px;height:18px;accent-color:var(--accent-primary);cursor:pointer;" />
+            <div style="min-width:0;">
+              <div class="item-title">#${p.id} ${escapeHtml(p.title)}</div>
+              <div class="item-tags">
+                <span class="tag-badge ${diffCls}">${escapeHtml(p.difficulty)}</span>
+                <span class="tag-badge">${escapeHtml(p.platform)}</span>
+                <span class="tag-badge">${escapeHtml(p.topic)}</span>
+                <span class="tag-badge ${statCls}">${escapeHtml(p.status)}</span>
+                ${safeUrl ? `<a class="dsa-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Link ↗</a>` : ''}
+                ${p.notes ? `<span style="color:var(--text-dim);">${escapeHtml(p.notes)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" data-dsa-act="ask" type="button">Ask AI</button>
+            ${p.status !== 'review' ? `<button class="btn btn-sm" data-dsa-act="review" type="button">Review</button>` : `<button class="btn btn-sm" data-dsa-act="todo" type="button">Todo</button>`}
+            <button class="btn btn-sm btn-danger" data-dsa-act="del" type="button">Del</button>
+          </div>
+        `;
+        card.querySelector('input[type="checkbox"]').addEventListener('change', async (e) => {
+          const nextStatus = e.target.checked ? 'solved' : 'todo';
+          const res = await api(`/api/dsa/${p.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: nextStatus }),
+          });
+          state.dsaProblems = res.problems;
+          renderDsa();
+          applyStats(res.stats);
+        });
+        card.querySelector('[data-dsa-act="ask"]').addEventListener('click', () => {
+          switchTab('chat');
+          const prompt = `Explain the intuition, optimal approach, complexity, and edge cases for ${p.title} (${p.topic || 'DSA'})`;
+          $('chatInput').value = prompt;
+          $('chatInput').focus();
+          showToast('Pre-filled AI Sidekick prompt');
+        });
+        const cycleBtn = card.querySelector('[data-dsa-act="review"], [data-dsa-act="todo"]');
+        if (cycleBtn) {
+          cycleBtn.addEventListener('click', async () => {
+            const res = await api(`/api/dsa/${p.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: cycleBtn.dataset.dsaAct }),
+            });
+            state.dsaProblems = res.problems;
+            renderDsa();
+            applyStats(res.stats);
+          });
+        }
+        card.querySelector('[data-dsa-act="del"]').addEventListener('click', async () => {
+          const res = await api(`/api/dsa/${p.id}`, { method: 'DELETE' });
+          state.dsaProblems = res.problems;
+          renderDsa();
+          applyStats(res.stats);
+        });
+        box.appendChild(card);
+      }
+    }
+
+    $('dsaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('dsaTitleInput').value.trim();
+      if (!title) return;
+      const res = await api('/api/dsa', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          platform: $('dsaPlatformInput').value,
+          difficulty: $('dsaDifficultyInput').value,
+          topic: $('dsaTopicInput').value.trim() || 'Arrays',
+          url: $('dsaUrlInput').value.trim(),
+          status: $('dsaStatusInput').value,
+          notes: $('dsaNotesInput').value.trim(),
+        }),
+      });
+      $('dsaTitleInput').value = '';
+      $('dsaUrlInput').value = '';
+      $('dsaNotesInput').value = '';
+      state.dsaProblems = res.problems;
+      renderDsa();
+      applyStats(res.stats);
+      showToast('DSA problem logged');
+    });
+
+    document.querySelectorAll('#dsaStatusFilters .filter-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.dsaStatusFilter = b.dataset.dsaStatus;
+        document.querySelectorAll('#dsaStatusFilters .filter-pill').forEach((x) => x.classList.toggle('active', x === b));
+        renderDsa();
+      });
+    });
+
+    document.querySelectorAll('#dsaDiffFilters .filter-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.dsaDiffFilter = b.dataset.dsaDiff;
+        document.querySelectorAll('#dsaDiffFilters .filter-pill').forEach((x) => x.classList.toggle('active', x === b));
+        renderDsa();
+      });
+    });
+
+    // --- Cmd+K Command Palette ---
+    function buildCmdItems(query) {
+      const q = (query || '').trim().toLowerCase();
+      const items = [];
+
+      const tabs = [
+        { id: 'chat', label: 'AI Sidekick', hint: 'Tab 1' },
+        { id: 'notes', label: 'HackMD Notes', hint: 'Tab 2' },
+        { id: 'tasks', label: 'Checklist & To-Do', hint: 'Tab 3' },
+        { id: 'reminders', label: 'Reminders', hint: 'Tab 4' },
+        { id: 'focus', label: 'Focus Quest', hint: 'Tab 5' },
+        { id: 'dsa', label: 'DSA Log', hint: 'Tab 6' },
+      ];
+      for (const t of tabs) {
+        items.push({
+          group: 'Workspace Tabs',
+          label: t.label,
+          hint: t.hint,
+          search: `${t.label} ${t.id} tab`.toLowerCase(),
+          run: () => switchTab(t.id),
+        });
+      }
+
+      const quickCmds = [
+        {
+          label: 'New HackMD Note',
+          hint: 'Action',
+          search: 'new hackmd note create markdown',
+          run: () => {
+            switchTab('notes');
+            $('newNoteBtn').click();
+          },
+        },
+        {
+          label: 'Start 25m Focus Quest',
+          hint: 'Timer',
+          search: 'start 25m focus quest pomodoro timer',
+          run: () => {
+            switchTab('focus');
+            setFocusMinutes(25);
+            if (!state.focusRunning) $('focusStartPauseBtn').click();
+          },
+        },
+        {
+          label: 'Toggle Focus Rain Audio',
+          hint: state.ambientMode === 'rain' ? 'Active' : 'Audio',
+          search: 'toggle focus rain audio ambient sound',
+          run: () => toggleFocusRainAudio(),
+        },
+        {
+          label: 'Open Mailbox',
+          hint: 'Modal',
+          search: 'open mailbox messages developer',
+          run: () => $('openMailboxBtn').click(),
+        },
+        {
+          label: 'Report Issue',
+          hint: 'Feedback',
+          search: 'report issue bug feedback whatsapp',
+          run: () => $('openReportBtn').click(),
+        },
+      ];
+      for (const c of quickCmds) {
+        items.push({ group: 'Quick Commands', ...c });
+      }
+
+      for (const n of state.notes) {
+        const title = n.title || 'Untitled Note';
+        const tags = n.tags || 'markdown';
+        items.push({
+          group: 'HackMD Notes',
+          label: title,
+          hint: tags,
+          search: `${title} ${tags} note hackmd`.toLowerCase(),
+          run: () => {
+            switchTab('notes');
+            selectNote(n.id);
+          },
+        });
+      }
+
+      if (!q) return items;
+      return items.filter((item) => item.search.includes(q));
+    }
+
+    function renderCmdPalette() {
+      const box = $('cmdPaletteList');
+      const items = buildCmdItems($('cmdPaletteInput').value);
+      state.cmdItems = items;
+      if (state.cmdSelectedIdx >= items.length) state.cmdSelectedIdx = Math.max(0, items.length - 1);
+
+      box.innerHTML = '';
+      if (!items.length) {
+        box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:0.84rem;">No matching commands or notes</div>';
+        return;
+      }
+
+      let lastGroup = '';
+      items.forEach((item, idx) => {
+        if (item.group !== lastGroup) {
+          lastGroup = item.group;
+          const gl = document.createElement('div');
+          gl.className = 'cmd-group-label';
+          gl.textContent = lastGroup;
+          box.appendChild(gl);
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cmd-item ${idx === state.cmdSelectedIdx ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <span class="cmd-item-left">
+            <svg class="icon-svg-sm" style="color:var(--accent-bright);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <span class="cmd-item-title">${escapeHtml(item.label)}</span>
+          </span>
+          <span class="cmd-item-hint">${escapeHtml(item.hint)}</span>
+        `;
+        btn.addEventListener('mouseenter', () => {
+          state.cmdSelectedIdx = idx;
+          box.querySelectorAll('.cmd-item').forEach((el, i) => el.classList.toggle('selected', i === idx));
+        });
+        btn.addEventListener('click', () => execCmdItem(idx));
+        box.appendChild(btn);
+      });
+
+      const activeEl = box.querySelector('.cmd-item.selected');
+      if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+    }
+
+    function openCmdPalette() {
+      state.cmdSelectedIdx = 0;
+      $('cmdPaletteInput').value = '';
+      $('cmdPaletteModal').classList.remove('hidden');
+      renderCmdPalette();
+      setTimeout(() => $('cmdPaletteInput').focus(), 10);
+    }
+
+    function closeCmdPalette() {
+      $('cmdPaletteModal').classList.add('hidden');
+    }
+
+    function execCmdItem(idx) {
+      const item = state.cmdItems[idx];
+      if (!item) return;
+      closeCmdPalette();
+      item.run();
+    }
+
+    $('openCmdPaletteBtn').addEventListener('click', openCmdPalette);
+    $('cmdPaletteInput').addEventListener('input', () => {
+      state.cmdSelectedIdx = 0;
+      renderCmdPalette();
+    });
+    $('cmdPaletteInput').addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (state.cmdItems.length) {
+          state.cmdSelectedIdx = (state.cmdSelectedIdx + 1) % state.cmdItems.length;
+          renderCmdPalette();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.cmdItems.length) {
+          state.cmdSelectedIdx = (state.cmdSelectedIdx - 1 + state.cmdItems.length) % state.cmdItems.length;
+          renderCmdPalette();
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        execCmdItem(state.cmdSelectedIdx);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCmdPalette();
+      }
+    });
+    $('cmdPaletteModal').addEventListener('click', (e) => {
+      if (e.target === $('cmdPaletteModal')) closeCmdPalette();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if ($('cmdPaletteModal').classList.contains('hidden')) {
+          openCmdPalette();
+        } else {
+          closeCmdPalette();
+        }
+      } else if (e.key === 'Escape' && !$('cmdPaletteModal').classList.contains('hidden')) {
+        e.preventDefault();
+        closeCmdPalette();
+      }
+    });
+
     // --- Mailbox & Report Modals ---
     async function loadMailbox(markRead = false) {
       const data = await api('/api/mailbox');
@@ -2420,12 +3246,13 @@
     // Global Sync Loop (Web + Telegram real-time sync)
     async function refreshAll() {
       try {
-        const [chatData, taskData, remData, notesData, focusData, statsData] = await Promise.all([
+        const [chatData, taskData, remData, notesData, focusData, dsaData, statsData] = await Promise.all([
           api('/api/chat/history?limit=100'),
           api('/api/tasks'),
           api('/api/reminders'),
           api('/api/notes'),
           api('/api/focus'),
+          api('/api/dsa'),
           api('/api/stats'),
         ]);
 
@@ -2433,12 +3260,14 @@
         state.tasks = taskData.tasks || [];
         state.reminders = remData.reminders || [];
         state.focusSessions = focusData.sessions || [];
+        state.dsaProblems = dsaData.problems || [];
         applyStats(statsData.stats, statsData.llm);
 
         renderChat();
         renderTasks();
         renderReminders();
         renderFocusHistory();
+        renderDsa();
 
         if (!state.noteDirty) {
           state.notes = notesData.notes || [];
