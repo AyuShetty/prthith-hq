@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 from datetime import date, datetime
 import json
 import logging
@@ -35,6 +37,32 @@ logger = logging.getLogger("prthith_hq")
 DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 _ACTION_BLOCK_RE = re.compile(r"<!--\s*ACTION\s*:(.*?)-->", re.DOTALL)
+_DATA_URL_IMAGE_RE = re.compile(
+    r"^\s*data:(image/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)\s*$",
+    re.IGNORECASE,
+)
+
+
+def parse_image_data_url(image_data: str) -> tuple[str, str]:
+    """Parse and validate a base64 image data URL into (image_base64, image_mime)."""
+    match = _DATA_URL_IMAGE_RE.match(image_data or "")
+    if not match:
+        raise ValueError("image_data must be a valid data:image/<type>;base64,<data> URL")
+    mime = match.group(1).lower()
+    if mime == "image/jpg":
+        mime = "image/jpeg"
+    b64_clean = re.sub(r"\s+", "", match.group(2))
+    if not b64_clean:
+        raise ValueError("image_data base64 payload is empty")
+    try:
+        raw_bytes = base64.b64decode(b64_clean, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("image_data contains invalid base64") from exc
+    if not raw_bytes:
+        raise ValueError("image_data decoded to 0 bytes")
+    if len(raw_bytes) > 10 * 1024 * 1024:
+        raise ValueError("image_data exceeds 10 MB limit")
+    return b64_clean, mime
 
 
 def _build_system_prompt() -> str:

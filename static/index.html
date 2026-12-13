@@ -552,6 +552,7 @@
 
     .chat-composer {
       display: flex;
+      align-items: flex-end;
       gap: 10px;
       padding-top: 12px;
       border-top: 1px solid var(--border-hairline);
@@ -562,6 +563,121 @@
       resize: none;
       min-height: 46px;
       max-height: 130px;
+    }
+
+    .attach-btn {
+      height: 46px;
+      width: 46px;
+      padding: 0;
+      flex-shrink: 0;
+      color: var(--text-dim);
+    }
+
+    .attach-btn:hover {
+      color: var(--accent-ice);
+      border-color: var(--border-accent);
+    }
+
+    .attach-btn.has-image {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: var(--accent-bright);
+      color: var(--accent-ice);
+      box-shadow: var(--edge-blue);
+    }
+
+    .image-preview-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      box-shadow: var(--edge-blue);
+    }
+
+    .image-preview-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    .image-preview-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .image-preview-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .image-preview-hint {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    .image-remove-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-panel);
+      color: var(--text-dim);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .image-remove-btn:hover {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #FDA4AF;
+    }
+
+    .msg-photo-wrap {
+      margin-bottom: 8px;
+    }
+
+    .msg-photo-thumb {
+      display: block;
+      max-width: 220px;
+      max-height: 180px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(191, 219, 254, 0.25);
+      background: var(--bg-input);
+    }
+
+    .msg-photo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      background: rgba(11, 13, 18, 0.72);
+      border: 1px solid rgba(59, 130, 246, 0.34);
+      color: var(--accent-ice);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
     }
 
     /* Markdown rendering shared styles */
@@ -1417,7 +1533,23 @@
 
         <div class="chat-messages" id="chatMessages"></div>
 
+        <div class="image-preview-bar hidden" id="imagePreviewBar">
+          <img class="image-preview-thumb" id="imagePreviewThumb" alt="Selected photo preview" />
+          <div class="image-preview-meta">
+            <span class="image-preview-name" id="imagePreviewName"></span>
+            <span class="image-preview-hint">Ephemeral photo (analyzed for this turn only, not saved)</span>
+          </div>
+          <button class="image-remove-btn" id="removeImageBtn" type="button" title="Remove attached photo" aria-label="Remove attached photo">&times;</button>
+        </div>
+
         <form class="chat-composer" id="chatForm">
+          <input type="file" id="chatImageInput" accept="image/*" hidden />
+          <button class="btn attach-btn" id="attachImageBtn" type="button" title="Attach photo (ephemeral)" aria-label="Attach photo">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </button>
           <textarea id="chatInput" placeholder="talk to NEONMD bro... ask DSA, code, or say 'add task / set reminder / make note' (Enter to send, Shift+Enter newline)"></textarea>
           <button class="btn btn-primary" id="chatSendBtn" type="submit">
             <span class="btn-label">Send</span>
@@ -1828,6 +1960,9 @@
       dsaStatusFilter: 'ALL',
       dsaDiffFilter: 'ALL',
       chatSending: false,
+      pendingImageData: null,
+      pendingImageName: '',
+      ephemeralImages: {},
       focusDurationSecs: 25 * 60,
       focusRemainingSecs: 25 * 60,
       focusRunning: false,
@@ -2045,7 +2180,40 @@
 
         const bubble = document.createElement('div');
         bubble.className = 'msg-bubble md-render';
-        bubble.innerHTML = m.role === 'assistant' ? renderMarkdown(m.content, false) : `<p>${escapeHtml(m.content).replace(/\n/g, '<br>')}</p>`;
+        const rawContent = String(m.content || '');
+        const isPhotoMsg = rawContent.startsWith('[Photo]');
+        const displayText = isPhotoMsg ? rawContent.replace(/^\[Photo\]\s*/, '') : rawContent;
+        const liveImg = state.ephemeralImages[m.id];
+
+        if (m.role === 'assistant') {
+          bubble.innerHTML = renderMarkdown(rawContent, false);
+        } else if (liveImg) {
+          const imgWrap = document.createElement('div');
+          imgWrap.className = 'msg-photo-wrap';
+          const imgEl = document.createElement('img');
+          imgEl.className = 'msg-photo-thumb';
+          imgEl.src = liveImg;
+          imgEl.alt = 'Attached photo';
+          imgWrap.appendChild(imgEl);
+          bubble.appendChild(imgWrap);
+          if (displayText) {
+            const p = document.createElement('p');
+            p.innerHTML = escapeHtml(displayText).replace(/\n/g, '<br>');
+            bubble.appendChild(p);
+          }
+        } else if (isPhotoMsg) {
+          const badge = document.createElement('div');
+          badge.className = 'msg-photo-badge';
+          badge.innerHTML = '<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>[Photo attached]</span>';
+          bubble.appendChild(badge);
+          if (displayText) {
+            const p = document.createElement('p');
+            p.innerHTML = escapeHtml(displayText).replace(/\n/g, '<br>');
+            bubble.appendChild(p);
+          }
+        } else {
+          bubble.innerHTML = `<p>${escapeHtml(rawContent).replace(/\n/g, '<br>')}</p>`;
+        }
 
         row.appendChild(meta);
         row.appendChild(bubble);
@@ -2056,19 +2224,65 @@
       }
     }
 
+    function clearPendingImage() {
+      state.pendingImageData = null;
+      state.pendingImageName = '';
+      $('chatImageInput').value = '';
+      $('imagePreviewThumb').removeAttribute('src');
+      $('imagePreviewName').textContent = '';
+      $('imagePreviewBar').classList.add('hidden');
+      $('attachImageBtn').classList.remove('has-image');
+    }
+
+    function loadChatImageFile(file) {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file');
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('Image must be 10 MB or smaller');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== 'string') return;
+        state.pendingImageData = reader.result;
+        state.pendingImageName = file.name || 'photo.png';
+        $('imagePreviewThumb').src = reader.result;
+        $('imagePreviewName').textContent = state.pendingImageName;
+        $('imagePreviewBar').classList.remove('hidden');
+        $('attachImageBtn').classList.add('has-image');
+      };
+      reader.onerror = () => showToast('Failed to read selected image');
+      reader.readAsDataURL(file);
+    }
+
     async function sendChat(text) {
-      const msg = text.trim();
-      if (!msg || state.chatSending) return;
+      const msg = (text || '').trim();
+      const imageData = state.pendingImageData;
+      if ((!msg && !imageData) || state.chatSending) return;
       state.chatSending = true;
       $('chatSendBtn').disabled = true;
+      $('attachImageBtn').disabled = true;
       const sendLabel = $('chatSendBtn').querySelector('.btn-label');
       if (sendLabel) sendLabel.textContent = 'Thinking...';
+      if (imageData) {
+        clearPendingImage();
+      }
       try {
+        const payload = { message: msg, source: 'web' };
+        if (imageData) {
+          payload.image_data = imageData;
+        }
         const res = await api('/api/chat', {
           method: 'POST',
-          body: JSON.stringify({ message: msg, source: 'web' }),
+          body: JSON.stringify(payload),
         });
         $('chatInput').value = '';
+        if (imageData && res.user_message && res.user_message.id) {
+          state.ephemeralImages[res.user_message.id] = imageData;
+        }
         await refreshAll();
         if (res.actions && res.actions.length > 0) {
           showToast(`Executed ${res.actions.length} workspace action(s)`);
@@ -2078,9 +2292,33 @@
       } finally {
         state.chatSending = false;
         $('chatSendBtn').disabled = false;
+        $('attachImageBtn').disabled = false;
         if (sendLabel) sendLabel.textContent = 'Send';
       }
     }
+
+    $('attachImageBtn').addEventListener('click', () => $('chatImageInput').click());
+
+    $('chatImageInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) loadChatImageFile(file);
+    });
+
+    $('removeImageBtn').addEventListener('click', clearPendingImage);
+
+    $('chatInput').addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            loadChatImageFile(file);
+            break;
+          }
+        }
+      }
+    });
 
     $('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2101,6 +2339,8 @@
     $('clearChatBtn').addEventListener('click', async () => {
       await api('/api/chat/history', { method: 'DELETE' });
       state.messages = [];
+      state.ephemeralImages = {};
+      clearPendingImage();
       renderChat();
       showToast('Chat cleared');
     });

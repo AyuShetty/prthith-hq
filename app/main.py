@@ -16,7 +16,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.brain import chat as brain_chat
-from app.brain import get_active_llm_status
+from app.brain import get_active_llm_status, parse_image_data_url
 from app.db import (
     _is_postgres,
     add_feedback,
@@ -97,8 +97,9 @@ if STATIC_DIR.exists():
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., min_length=1, max_length=6000)
+    message: str = Field(default="", max_length=6000)
     source: Literal["web", "telegram"] = "web"
+    image_data: str | None = Field(default=None, max_length=15_000_000)
 
 
 class TaskCreate(BaseModel):
@@ -276,10 +277,22 @@ def api_chat_history(limit: int = Query(default=100, ge=1, le=500)) -> dict[str,
 @app.post("/api/chat")
 def api_chat(req: ChatRequest) -> dict[str, Any]:
     init_db()
-    clean_msg = req.message.strip()
-    if not clean_msg:
-        raise HTTPException(status_code=422, detail="Message is required")
-    return brain_chat(message=clean_msg, source=req.source)
+    clean_msg = (req.message or "").strip()
+    image_base64: str | None = None
+    image_mime: str | None = None
+    if req.image_data and req.image_data.strip():
+        try:
+            image_base64, image_mime = parse_image_data_url(req.image_data)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not clean_msg and not image_base64:
+        raise HTTPException(status_code=422, detail="Message or image is required")
+    return brain_chat(
+        message=clean_msg,
+        source=req.source,
+        image_base64=image_base64,
+        image_mime=image_mime,
+    )
 
 
 @app.delete("/api/chat/history")
